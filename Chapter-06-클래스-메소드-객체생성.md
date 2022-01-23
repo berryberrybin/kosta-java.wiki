@@ -10,9 +10,9 @@
         - public class는 1개만 작성 가능
         - public class가 있으면 반드시 **public클래스 이름**으로 파일명 지정해야 함
         -  예시)
-             ```
+             ```java
               public class Car {
-               }
+              }
               class Tire {
               }
              ```
