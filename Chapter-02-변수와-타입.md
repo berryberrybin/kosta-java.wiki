@@ -87,10 +87,42 @@ class Test {
     - `char c ='';`  작은따옴표(')연달아 붙인 빈(empty)문자 대입시 컴파일 에러 (String은 "" 연달아 붙인 빈문자 가능)
     - `char c =' ';` 공백(유니코드:32)를 하나 포함해서 초기화 해야 함
     - 유니코드는 음수가 없기 때문에 char 타입의 변수에는 음수 값 저장불가
+
 ```java
 char c = 'A';
 int uniCode = c;  // 'A'의 유니코드 65를 알 수 있음
 ```
-    - int 타입
-       - 정수 연산을 하기 위한 기본 타입
-       - byte타입 이나 short타입 변수를 + 연산시 int타입으로 변환 후 연산되며, 결과도 int타입
+  - int 타입
+     - 정수 연산을 하기 위한 기본 타입
+     - int타입의 저장 범위를 넘어서는 큰 정수는 반드시 'L'을 붙여줌으로써 long타입으로 초기화 해줌
+     - byte타입 이나 short타입 변수를 + 연산시 int타입으로 변환 후 연산되며, 결과도 int타입 
+```java
+           byte a = 2; byte b =3;
+           byte c = (byte)(a+b); // 결과가 int이므로 byte로 casting해야함
+```
+
+  - 실수 타입
+     - 실수 리터럴의 기본 타입은 double로 간주 
+     - float타입은 리터럴 뒤에 f나 F붙여야 함(float var = 3.14F)
+     - 실수는 정수와 달리 부동 소수점 방식으로 저장됨
+        - 형태 :  `+ m x 10<sup>n`  ( 부호, m:가수, n:지수 )
+        - ex) 1.2345 부동소수점 방식으로 표현하면, `0.12345 x 10<sup>1` (가수는 0.12345, 지수 1)
+
+### **타입 변환**
+1. 자동 타입 변환
+   - 작은 크기를 가지는 타입이 큰 크기를 가지는 타입에 저장될때 발생함
+   - byte(1) < short(2) < int(4) < long(8) < **float(4)** < double(8)
+      - 주의!! float은 4byte이지만 표현할 수 있는 값의 범위가 더 크기때문에 int와 long보다 더 큰 타입으로 표시
+      - ex) `int intValue = 200; double doulbeValue = int Value; // 200.0 저장됨`  
+      - ex) `char charValue = 'A'; int int Value = charValue; // 65가 저장됨`  
+      - ex) `byte byteValue = 65; char charValue = byteValue; // 컴파일 에러`
+
+            - char 범위는 0~65535로 음수저장불가 
+            - 음수가 저장될 수 있는 byte타입을 char 타입으로 자동 변환 불가  
+            - 강제타입변환해야 함 `char charValue = (char)byteValue;`   
+2. 강제 타입 변환 (Casting)
+  - 강제적으로 큰 데이터 타입을 작은 데이터 타입으로 쪼개서 저장하는 것
+     - ex) `long longValue = 300;  int intValue = (int)longValue;`
+  - int 타입은 char 타입으로 자동 변환되지 않으므로 Casting함
+  - 실수타입은 정수타입으로 자동 변환되지 않으므로 Casting함
+     - `doulbe doubleValue = 3.14;  int intValue = (int)doubleValue; // intValue는 정수부분인 3만 저장됨.  `
