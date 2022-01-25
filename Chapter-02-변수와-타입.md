@@ -114,15 +114,21 @@ int uniCode = c;  // 'A'의 유니코드 65를 알 수 있음
    - byte(1) < short(2) < int(4) < long(8) < **float(4)** < double(8)
       - 주의!! float은 4byte이지만 표현할 수 있는 값의 범위가 더 크기때문에 int와 long보다 더 큰 타입으로 표시
       - ex) `int intValue = 200; double doulbeValue = int Value; // 200.0 저장됨`  
-      - ex) `char charValue = 'A'; int int Value = charValue; // 65가 저장됨`  
+      - ex) `char charValue = 'A'; int intValue = charValue; // 65가 저장됨`  
       - ex) `byte byteValue = 65; char charValue = byteValue; // 컴파일 에러`
 
             - char 범위는 0~65535로 음수저장불가 
             - 음수가 저장될 수 있는 byte타입을 char 타입으로 자동 변환 불가  
             - 강제타입변환해야 함 `char charValue = (char)byteValue;`   
 2. 강제 타입 변환 (Casting)
-  - 강제적으로 큰 데이터 타입을 작은 데이터 타입으로 쪼개서 저장하는 것
-     - ex) `long longValue = 300;  int intValue = (int)longValue;`
-  - int 타입은 char 타입으로 자동 변환되지 않으므로 Casting함
-  - 실수타입은 정수타입으로 자동 변환되지 않으므로 Casting함
-     - `doulbe doubleValue = 3.14;  int intValue = (int)doubleValue; // intValue는 정수부분인 3만 저장됨.  `
+   - 강제적으로 큰 데이터 타입을 작은 데이터 타입으로 쪼개서 저장하는 것
+      - ex) `long longValue = 300;  int intValue = (int)longValue;`
+   - int 타입은 char 타입으로 자동 변환되지 않으므로 Casting함
+   - 실수타입은 정수타입으로 자동 변환되지 않으므로 Casting함
+      - `doulbe doubleValue = 3.14;  int intValue = (int)doubleValue; // intValue는 정수부분인 3만 저장됨.  `
+3. 연산식에서의 자동 타입 변환 (Casting)
+   - 정수연산은 int가 기본 : 4byte보다 작은타입(byte,char,short)은 int로 변환 후 연산 수행됨
+      - ex) `char ai = 'A';` `int result = ai + 1 ;` `char na = (char) result;`
+
+   - 피연산자 중 하나가 long타입이라면 : 다른 피연산자(byte,char,short,int)도 long타입으로 자동타입변환됨
+   - 피연산자 중 하나라도 "doulbe 또는 실수 리터럴"이 있다면 : 다른 피연산자(byte,char,short,int,float,double)도 double타입으로 자동타입변환됨
