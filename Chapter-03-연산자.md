@@ -53,8 +53,18 @@ doulbe result = apple - (num * piceUnit); // 1 - 0.7을 했는데 0.3이 아닌 
 ```
 4. NaN과 Infinity 연산
    - 좌측 피연산자가 정수 타입인 경우 나누는 수인 우측 피연산자는 0을 사용 할 수 없다
-       - 0으로 나눌 경우, 컴파일은 정상적이지만, ArithmeticException(예외) 발생함
+       - ex) `5/0`   또는 `5%0`
+       - 0으로 나눌 경우, 컴파일은 정상적이지만, `ArithmeticException(예외)` 발생함
+       - 예외처리 : try {    } catch(ArithmeticException e) {  }
    - 실수 타입인 0.0 혹은 0.0f로 나누면 ArithmeticException이 발생하지 않고
-       - / 연산 결과 Infinity(무한대) 발생
-       - % 연산 결과 NaN (not a number) 발생
-       - 주의!! Infinity 혹은 NaN이 나오면 
+       - `5/0.0` 연산 결과 `Infinity(무한대)` 발생
+       - `5%0.0` 연산 결과 `NaN (not a number)` 발생
+       - 예외처리 : `Double.isInfinite()`,  `Double.isNaN()` 메소드 이용
+   - NaN 검사시 주의사항
+       1) 입력 값이 NaN인지 조사시 == 연산자 사용불가
+             - ex) if(입력값 == NaN) 사용불가
+             - NaN은 != 연산자 제외한 모든 비교연산자 사용시 flase 값 리턴함
+             - Doulbe.isNaN()메소드 사용해야 함
+       2) NaN은 Doulbe.isNaN()메소드에 의해 Double로 변환되면 산술연산이 가능하므로 주의해야 함
+
+ 
