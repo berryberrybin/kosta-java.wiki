@@ -126,7 +126,7 @@ int uniCode = c;  // 'A'의 유니코드 65를 알 수 있음
    - int 타입은 char 타입으로 자동 변환되지 않으므로 Casting함
    - 실수타입은 정수타입으로 자동 변환되지 않으므로 Casting함
       - `doulbe doubleValue = 3.14;  int intValue = (int)doubleValue; // intValue는 정수부분인 3만 저장됨.  `
-### 3. 연산식에서의 자동 타입 변환 (Casting)
+### 3. 연산식에서의 자동 타입 변환
    - 정수연산은 int가 기본 : 4byte보다 작은타입(byte,char,short)은 int로 변환 후 연산 수행됨
       - ex) `char ai = 'A';` `int result = ai + 1 ;` `char na = (char) result;`
 
