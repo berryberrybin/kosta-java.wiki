@@ -160,4 +160,21 @@ scores[0[.length //2
 scores[1].length //3
 scores[2].length //4
 ```
- 
+### 5. 객체를 참조하는 배열
+   - 기본타입(byte, char, short, int, long, float, double, boolean)배열은 각 항목에 직접 값을 가짐
+   - 참조타입(클래스, 인터페이스) 배열은 각 항목에 객체의 번지를 가지고 있음
+      > Ex) String은 클래스 타입            
+      > String[] 배열은 각 항목에 문자열이 아닌, String 객체주소를 가지고 있음             
+      > 즉, String 객체를 참조하게 됨              
+
+```java
+String[] strArray = new String[3];
+strArray[0] = "강아지";
+strArray[1] = "강아지";
+strArray[2] = new String("강아지");
+
+strArray[0] == strArray[1]; // true (같은 객체 참조)
+strArray[0] == strArray[2]; // false (다른 객체 참조)
+strArray[0].equals (strArray[1]); // true (문자열이 동일)
+
+```
