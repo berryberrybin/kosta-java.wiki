@@ -102,10 +102,46 @@ public class Earth {
 ```
  
 # **접근 제한자**
-### 1. public
-   - 외부클래스가 자유롭게 사용할 수 있는 공개 멤버를 만든다.
-   - 
-### 2. protected
-   - 
-### 3. default
-### 4. private
+### 접근 제한자 종류
+   - public : `접근제한 없음` ⇨ 외부클래스도 자유롭게 사용할 수 있는 공개 멤버를 생성
+   - protected : `같은 패키지` 또는 `자식 클래스`에서 사용할 수 있는 멤버를 생성
+   - default : `같은 패키지`에 소속된 클래스에서만 사용할 수 있는 멤버를 생성
+   - private : 하나의 `class 내부`에서만 접근 가능 ⇨ 모든 외부 클래스는 접근 불가능
+
+### 클래스의 접근제한
+   - public 과 default만 사용 가능
+   - default 접근제한
+      > 같은 패키지에서는 아무 제한없이 사용 가능
+      > 다른 패키지에서는 사용불가
+   - public 접근제한
+      > 같은 패키지 뿐만 아니라 다른 패키지에서도 아무런 제한 없이 사용 가능
+
+# **Getter와 Setter**
+   - 데이터는 외부에서 접근할 수 없도록 막고, 메소드는 공개해서 외부에서 메소드를 통해 데이터에 접근하도록 유도함
+   - Setter 메소드 : 메소드를 통해 데이터 변경시 사용, 매개값을 검증해서 유효한 값만 데이터로 저장 할 수 있음
+   - Getter 메소드 : 외부에서 객체의 데이터 읽을때 사용, 메소드로 필드값을 가공 후 외부로 전달할 수 있음
+```java
+private 타입 fieldName;
+   //Getter
+   public 리턴타입 getFieldName(){
+      return fieldName; 
+   }
+
+   //Setter
+   public void setFieldName(타입 fieldName){
+      this.fieldName = fieldName;
+   }
+```
+
+```java
+private boolean stop;
+   //필드타입이 boolean일 경우, Getter는 get으로 시작하지 않고, is로 시작하는 것이 관례
+   public boolean isStop(){
+      return stop;
+   }
+
+   //Setter
+   public void setStop(boolean stop){
+      this.stop = stop;
+   }
+```
