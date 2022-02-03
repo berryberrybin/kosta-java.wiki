@@ -179,7 +179,6 @@ public class CarExample {
    public static void main(String[] args){
       Car myCar = new Car(); // (X), 기본생성자 사용불가 
       Car myCar = new Car("검정", 3000); // 생성자를 명시적으로 선언했을 경우, 반드시 선언된 생성자를 호출해서 객체 생성해야 함
-      
    }
 }
 ```
@@ -219,11 +218,14 @@ public class Car {
    Car(){}
    Car(String model, String color){
       this.model = model;
-      this.color = color;       
+      this.color = color;  
    }
-
-}`
-``
+   Car(String model, String color, int maxSpeed){
+      this(model, color);
+      this.maxSpeed = maxSpeed;
+   }
+}
+```
 
 # **메소드**
 
