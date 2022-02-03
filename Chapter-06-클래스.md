@@ -198,7 +198,7 @@ String age;
 
 //생성자
 public Korean (String name, int age){ // 생성자에서 초기값을 주는 방법 : 객체 생성 시점에서 매개변수 값을 받아 다양한 값을 가질 수 있음
-   this.name = name; // this.name의 name은 필드를 의미함, 뒤쪽 =name의 name은 매개변수 name을 의미함
+   this.name = name;
    this.age = age;
 }
 }
@@ -211,6 +211,7 @@ public class KoreanExample{
    }
 }
 ```
+
 4) 생성자 오버로딩(overloading)
    - 오버로딩(overloading)을 통해 매개 변수를 달리하는 생성자를 여러개 선언 가능
    - 생성자 오버로딩이 많아질 경우 생성자 간 중복코드를 줄이기 위해 `this()`를 통해 **다른생성자를 호출해서 사용**
@@ -319,4 +320,63 @@ public class ComputerExample{
    - 클래스 내에 같은 이름의 메소드를 여러개 선언하는 것
    - `메소드 이름은 동일`하고, 매개변수의 **타입, 개수, 순서 중 1개가 달라야 함**
    - 메소드의 리턴타입은 오버로딩시 무관함
+
+# **인스턴스 멤버와 this**
+   - 인스턴스 멤버란 객체(인스턴스)를 생성한 후 사용할 수 있는 필드와 메소드를 말함
+   - this는 주로 생성자와 메소드의 매개변수 이름이 필드와 동일할 경우, 인스턴스 멤보인 필드임을 명시하고자 할때 사용
+
+```java
+   public class Car{
+      String model; // 필드
    
+      Car(String model){ // 생성자
+         this.model = model;
+         // this.modle은 자신이 갖고 있는 model 필드를 뜻함
+         // 뒤쪽 = model은 생성자의 매개변수 String model을 의미함
+      }
+   }
+```
+
+# **정적 멤버와 static**
+1. static 언제 사용
+   - 정적멤버는 클래스에 고정된 멤버로서 ⇨ **객체를 생성하지 않고** 사용할 수 있는 필드와 메소드를 말함
+   - 정적필드와 정적메소드를 선언하는 방법은 static을 붙여주면 됨
+   - 정적필드(static) vs 인스턴스 필드
+      > 객체마다 가지고있어야할 데이터라면 인스턴스 필드로 선언      
+        ex)객체별로 색깔이 다르다면 색깔은 인스턴스 필드로 선언             
+      > 객체마다 가지고 있을 필요성이 없는 `공용적인 데이터`라면 `정적필드`로 선언       
+        ex) 계산기에서 사용하는 파이(3.14)는 객체마다 갖고 있을 필요가 없는 공용적 데이터므로 정적필드로  선언
+   - 정적메소드(static) vs 인스턴스 메소드
+      > 인스턴스 필드를 이용해서 실행해야 한다면 인스턴스 메소드로 선언        
+        ex) 인스턴스 필드인 색깔을 변경하는 메소드는 인스턴스 메소드로 선언                
+      > `인스턴스 필드를 이용하지 않는다면` `정적메소드`로 선언               
+        ex) 계산기의 덧셈, 뺄셈 기능은 인스턴스 필드를 이용하기보다는 외부에서 주어진 매개값들을 가지고 계산을 수행하므로 정적메소드로 선언
+2. 정적 초기화 불록
+   - `static { ... }`
+   - 정적필드는 필드 선언과 동시에 초기값을 주는 것이 보통 ex) `static double pi = 3.14;`
+   - 인스턴스 필드는 생성자에서 초기화 하지만, 정적필드는 객체 생성없이도 사용해야 하므로 생성자에서 초기화 작업 불가
+   - 정적필드의 `복잡한 초기화 작업`을 위해서 정적블록(static block)을 제공
+   - 정적블록은 클래스가 메모리로 로딩될 때 자동적으로 실행됨
+
+```java
+public class Television {
+   static String company = "삼성"; // company와 modeld은 선언시 초기값을 지정
+   static String model = "LCD";
+   static String info; // info필드는 정적블록에서 초기값 설정
+
+   static {
+      info = company + "-" + model;
+   }
+}
+```
+```java
+public class TelevisionExample{
+   public static void main(String[] args){
+      System.out.println(Television.info); // 삼성-LCD 출력됨
+   }
+}
+```
+3. 정적 메소드와 블록 선언시 주의점
+   - 객체가 없어도 실행된다는 특징 때문에, 객체 자신의 참조인 **this키워드 사용불가**
+   - 내부에 **인스턴스 필드나 인스턴스 메소드를 사용할 수 없음**.
+   - 인스턴스 멤버를 사용하고 싶다면ㅁ, 객체를 먼저 생성하고, 참조변수로 접근해야 함
