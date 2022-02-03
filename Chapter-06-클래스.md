@@ -185,9 +185,9 @@ public class CarExample {
 
 3) 필드 초기화
    - 클래스로부터 객체가 생성될 때 필드는 기본 초기 값으로 자동 설정됨
-   - 다른 값으로 초기화 하고 싶다면 2가지 방법이 있음   
-      ⇨ 필드 선언할때 초기값을 주는 방법 : 동일한 클래스로부터 생성되는 객체들은 모두 같은 데이터를 갖게 됨     
-      ⇨ 생성자에서 초기값을 주는 방법 : 객체 생성 시점에 외부에서 제공되는 다양한 값들로 초기화해야할 경우 사용      
+   - 다른 값으로 초기화 하고 싶다면 2가지 방법이 있음              
+      ⇨ 필드 선언할때 초기값을 주는 방법 : 동일한 클래스로부터 생성되는 객체들은 모두 같은 데이터를 갖게 됨               
+      ⇨ 생성자에서 초기값을 주는 방법 : 객체 생성 시점에 외부에서 제공되는 다양한 값들로 초기화해야할 경우 사용              
 ```java
 public class Korean {
 
@@ -213,45 +213,46 @@ public class KoreanExample{
 ```
 4) 생성자 오버로딩(overloading)
    - 오버로딩(overloading)을 통해 매개 변수를 달리하는 생성자를 여러개 선언 가능
+   - 생성자 오버로딩이 많아질 경우 생성자 간 중복코드를 줄이기 위해 `this()`를 통해 **다른생성자를 호출해서 사용**
+   - this()는 자신의 다른 생성자를 호출하는 코드로 반드시 `생성자 첫줄!!에서만 허용됨`
 ```java
 public class Car {
-   Car(){}
+// 생성자 오버로딩 
+   Car(){} //기본생성자 직접 생성
    Car(String model, String color){
       this.model = model;
       this.color = color;  
    }
    Car(String model, String color, int maxSpeed){
-      this(model, color);
+      this(model, color); // 다른 생성자 호출시 this() 사용
       this.maxSpeed = maxSpeed;
    }
 }
 ```
 
 # **메소드**
-
-메소드는 class 내부에서만 만들 수 있음 !!
-```
-modifiers   returnType   메소드이름 (parameter) {
+   - 메소드는 class 내부에서만 만들 수 있음 !!
+   - 관례적으로 메소드명은 소문자로 작성
+```java
+modifiers returnType  메소드이름 (parameter) {
     기능 구현 ; 
 }
 ``` 
 
 1. modifiers  = 접근 제한자
-    - 여러개 사용 가능하며,  default(생략) 아무것도 사용하지 않을 수 있다
-    1) 접근제한자
-         종류 :  private < default (생략) < protected < public
-    2) 기타제한자
-         종류 : static,  final,  abstract,  sychronized 등.
+   - 여러개 사용 가능하며,  default(생략) 아무것도 사용하지 않을 수 있다.
+   - 접근제한자 종류 :  private < default (생략) < protected < public
+   - 기타제한자 종류 : static,  final,  abstract,  sychronized 등.
 
 2. returnType 
-     - 반드시 1개만 작성
-     1) void  : return 값 없음
-     2) 기본형 8가지 :  구현부 마지막줄에 **return 기본형값;**  필요
-     3) Object Type  :  구현부 마지막줄에 **return 기본형값;**  필요
+   - 반드시 1개만 작성
+      > `void`  : return 값 없음 ⇨ **메소드 실행을 강제 종료 시킴**          
+      > 기본형 8가지 :  구현부 마지막줄에 **return 기본형값;**  필요                 
+      > Object Type  :  구현부 마지막줄에 **return 기본형값;**  필요           
 
 3. parameter =  매개변수 = 인수 = argument
-     - (dataType 변수이름, dataType 변수이름, dataType 변수이름 ...)  형태로 작성
-     - 여러개 들어 올 수 있으며, 생략도 가능
+   - (dataType 변수이름, dataType 변수이름, dataType 변수이름 ...)  형태로 작성
+   - 여러개 들어 올 수 있으며, 생략도 가능
 
 ### **메소드 호출 방법**
 1. static이 붙은 메소드 호출방법
@@ -265,3 +266,57 @@ modifiers   returnType   메소드이름 (parameter) {
       `클래스이름   변수이름   =   new    클래스이름 ( ) ;`
    - 생성된 객체 변수를 이용하여 method 호출
       `변수이름.  method이름 ();`
+
+### **메소드의 매개변수의 수를 모를경우**
+   - 메소드의 매개 변수의 개수를 알 수 없는 경우 2가지 방법
+1. 매개 변수를 배열 타입으로 선언
+```java
+public class Computer{
+   int sumAA(int[] values){ // 매개변수로 int[] values 배열 타입 선언
+      int sum=0;
+      for(int i=0; i<values.length; i++){ 
+         sum += values[i];
+      }
+   }
+   return sum;
+}
+``` 
+
+```java
+public class ComputerExample{
+   public static void main(String[]args){
+      Computer myCom = new Computer();
+      int[] values1 = {1,2,3};
+      int result1 = myCom.sumAA(values1);
+
+      int result2 = myCom.sumAA(new int[] {1,2,3,4,5});
+   }
+}
+``` 
+2. 배열을 생성하지 않고, 값의 리스트만 넘겨주는 방법
+   - 매개변수를 "..." 사용해서 선언시 메소드 호출시 넘겨준 값의 수에 따라 자동으로 배열 생성되고 매개값으로 사용됨 
+```java
+public class Computer{
+   int sumBB(int ... values){ // int...values 이용
+      int sum=0;
+      for(int i=0; i<values.length; i++){ 
+         sum += values[i];
+      }
+   }
+   return sum;
+}
+```
+
+```java
+public class ComputerExample{
+   public static void main(String[]args){
+      Computer myCom = new Computer();
+      int result3 = myCom.sumBB(1,2,3,4,5,6); // 매개변수 값은 메소드 호출시 리스트로 나열
+   }
+}
+```
+### **메소드 오버로딩**
+   - 클래스 내에 같은 이름의 메소드를 여러개 선언하는 것
+   - `메소드 이름은 동일`하고, 매개변수의 **타입, 개수, 순서 중 1개가 달라야 함**
+   - 메소드의 리턴타입은 오버로딩시 무관함
+   
