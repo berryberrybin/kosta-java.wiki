@@ -212,8 +212,20 @@ public class KoreanExample{
    }
 }
 ```
+4) 생성자 오버로딩(overloading)
+   - 오버로딩(overloading)을 통해 매개 변수를 달리하는 생성자를 여러개 선언 가능
+```java
+public class Car {
+   Car(){}
+   Car(String model, String color){
+      this.model = model;
+      this.color = color;       
+   }
 
-/# **메소드**
+}`
+``
+
+# **메소드**
 
 메소드는 class 내부에서만 만들 수 있음 !!
 ```
