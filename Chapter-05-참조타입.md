@@ -176,5 +176,26 @@ strArray[2] = new String("강아지");
 strArray[0] == strArray[1]; // true (같은 객체 참조)
 strArray[0] == strArray[2]; // false (다른 객체 참조)
 strArray[0].equals (strArray[1]); // true (문자열이 동일)
+```
 
+### 6. 배열 복사
+- System.arraycopy()메소드 사용
+- System.arraycopy(Object src, int srcPos, Object dest, int destPos, int lenght);
+   > `src` : 원본 배열 / `srcPos` : 원본배열에서 복사할 항목의 시작 인덱스
+   > `dest` : 새배열 / `destPos` : 새배열에서 붙여넣을 시작 인덱스
+   > `lenght` : 복사할 개수
+
+```java
+public class ArrayCopyExample{
+   public static void main(String[] args){
+      String[] oldStrArray = {"cat","dog","lion"};
+      String[] newStrArray = new String[5];
+
+      System.arraycopy(oldStrArray,0,newStrArray,0,oldStrArray.length);
+
+      for(int i=0;i<newStrArrya.lenght;i++){
+         System.out.print(newStrArrya[i]+","); // cat, dog, lion, null, null 출력
+      }
+   }
+}
 ```
