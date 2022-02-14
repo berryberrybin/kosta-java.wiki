@@ -109,5 +109,20 @@ class Child extends Parent{
    // Child ch = (Child)p; 에러!! 강제타입 변환을 할 수 없음
    // new Parent()이기 때문에 자식타입을 자동변환 하지 않아서 캐스팅 불가 
 }
+
+public class Instanceofexample{
+   public static void method1(Parent parent){
+      if(parent instanceof Child){
+         Child child = (Child) parent;
+         System.out.println("method1 - Child변환 성공) // 성공 출력됨
+      } else{
+         System.out.println("method1 - Child변환 실패)
+      }
+   }
+}
 ```
-   - 어떤 변수가 객체 타입이 될 수 있는지 비교하는 연산자 instanceof를 이용하여 메소드내에서 강제타입 변환이 필요할 경우 반드시 매개값이 어떤 객체인지 instanceof 연산자로 확인하고 안전하게 강제타입변환을 해야 함
+   - `instanceof`는 어떤 변수가 객체 타입이 될 수 있는지 비교하는 연산자
+   - 상속관계일때만 사용하며, ObjectDownCating하기 전에 `instanceof 연산자로 확인`하고 안전하게 강제타입변환하는 것이 좋음
+
+# 추상클래스
+
