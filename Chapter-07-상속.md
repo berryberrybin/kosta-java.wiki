@@ -141,7 +141,62 @@ public class Instanceofexample{
 
 - 추상메소드와 오버라이딩
    - 추상메소드 필요한 상황   
-      > 메소드의 실행내용이 동일하다면 추상클래스에 메소드를 작성
-      > 메소드의 선언만 통일하고, 실행내용은 실체클래스마다 달라야 하는 경우 사용
-      > ex) Animal 추상클래스에서 sound()라는 메소드 정의했을때, 
-      > sound()메소드를 실체에서 작성하면 sound()메소드 작성을 까먹을 수 있음 ⇨  
+      > 메소드의 실행내용이 동일하다면 추상클래스에 메소드를 작성하면 되지만,
+      > 메소드의 선언만 통일하고, 실행내용은 실체클래스마다 달라야 하는 경우 사용        
+      > ex) Animal 추상클래스에서 sound()라는 메소드 정의했을때,         
+      > sound()메소드를 실체에서 작성하면 sound()메소드 작성을 까먹을 수 있음       
+      > ⇨ 추상클래스에 sound()메소드를 추상메소드로 선언하면 문제 해결        
+   - 메소드의 선언부만 있고, 메소드 실행내용인 {}중괄호가 없는 메소드
+      - `[public | protected]  abstract  리턴타입 메소드명(매개변수,...);`
+   - 하위클래스가 반드시 실행내용을 채우도록 강요하고 싶은 메소드가 있을 경우 사용
+   - 자식클래스는 반드시 추상메소드를 재정의(오버라이딩)해서 실행내용을 작성해야 함 (작성하지 않으면 컴파일 에러 발생)
+
+```java
+public abstract class Animal{
+   public String kind;
+   public void breath(){
+      System.out.println("숨을 쉽니다");
+   }
+   public abstract void sound();
+}
+
+public class Dog extends Animal{
+   public Dog() { this.kind ="포유류";}
+   @Override
+   public void sound() { System.out.println("멍멍");}
+}
+
+public class Cat extends Animal{
+   public Cat() { this.kind ="포유류";}
+   @Override
+   public void sound() { System.out.println("야옹");}
+}
+```
+
+```java
+public class AnimalExample{
+   public static void main(String[] args){
+      // 1) Dog와 Cat 변수로 호출
+      Dog dog = new Dog();
+      Cat cat = new Cat();
+      dog.sound();
+      cat.sound();
+
+      //2) Animal변수로 타입변환해서 sound()메소드 호출
+      // 자식타입은 부모타입으로 자동타입 변환 가능
+      Animal animal = null;
+      animal = new Dog();
+      animal.sound();
+      animal = new Cat();
+      animal.sound();
+
+      // 3) 메소드 다형성 적용
+      // 부모타입의 매개변수에 자식객체를 대입해서 메소드 다형성 적용함
+      animalSound(new Dog());
+      animalSound(new Cat());
+      public static void animalSound(Animal animal){ // new Dog와 new cat이 자동타입변환되어 Animal animal로 들어옴
+         animal.sound(); // 재정의된 메소드 호출함
+      }
+   }
+}
+```
