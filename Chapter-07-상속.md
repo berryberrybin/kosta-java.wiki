@@ -173,6 +173,8 @@ public class Cat extends Animal{
 }
 ```
 
+- ** sound()메소드 호출하는 방법 3가지 **
+
 ```java
 public class AnimalExample{
    public static void main(String[] args){
