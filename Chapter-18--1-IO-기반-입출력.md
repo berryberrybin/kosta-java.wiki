@@ -544,8 +544,41 @@ System.out.println("입력된 값 출력 :" + lineString);
 BufferedOutputStream bos = new BufferedOutputStream(바이트출력스트림); //최대 8192 바이트 저장
 BufferedReader br = new BufferedReader(문자입력스트림); //최대 8192 문자 저장가능
 ```
-### 기본타입 입출력 보조스트림
+### 기본타입 입출력 보조스트림(DataInputStream, DataOuputStream)
+- 바이트스트림은 바이트단위로 입출력하기 때문에 자바의 기본데이터타입인 boolean, char, short, int, long, float, double단위로 입출력 불가
+- `DataInputStream` 과 `DataOutputStream` 보조스트림을 연결하면 기본데이터 타입으로 입출력 가능
+- 주의❗ 데이터타입의 크기가 모두 다르므로 DataOutputStream으로 출력한 데이터를 다시 DataInputStream으로 읽어올때는 `출력한 순서와 동일한 순서로 읽어야함`
+```java
+FileOutputStream fos = new FileOutputStream("C:/Temp/primitive.dat");
+DataOutputStream dos = new DataOutputStream(fos);
 
-### 프린터 보조스트림
+dos.writeUTF("토끼");
+dos.writeDouble(60.7);
+dos.writeInt(1);
+
+dos.flush();
+dos.close();
+fos.close();
+
+FileInputStream fis = new FileInputStream("C:/Temp/primitive.dat");
+DataInputStream dis = new DataInputStream(fis);
+
+for(int i=0; i<2; i++){
+   String name = dis.readUTF();
+   double score = dis.readDouble();
+   int order = dis.readInt();
+   System.out.println(name +","+ score +","+ order);
+}
+dis.close();
+fis.close();
+```
+
+### 프린터 보조스트림 (PrintStream, PrintWriter)
+- PrintStream은 바이트출력스트림과 연결, PrintWriter는 문자출력스트림과 연결됨
+- print(), println(), printf() 메소드를 갖고있는 보조스트림
+- System.out이 `PrintStream 타입`이므로 print()와 println()메소드 사용 가능
+
+- printf() 메소드
+   - 형식화된 문자열(format String)을 출력
 
 ### 객체 입출력 보조스트림
