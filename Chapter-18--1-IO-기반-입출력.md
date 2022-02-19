@@ -35,9 +35,9 @@
 ### InputStream
 - 바이트기반 입력스트림의 최상위 클래스로 `추상클래스(abstract)`임
 - 모든 바이트 기반 입력 스트림은 Inputstream 클래스를 상속받아 만들어짐
-   - FileinputStream
+   - FileInputStream
    - BufferedInputStream
-   - DatainputStream
+   - DataInputStream
 
 - `read()메소드`    
    - 리턴타입 int 
@@ -190,9 +190,9 @@ while((readData = reader.read()) != -1){
    - 키보드로부터 어떤 키가 입력되었는지 확인
    - InputStream의 read()메소드로 한 바이트를 읽을 수 있음
    - 리턴된 int 값에는 십진수 아스키코드(Ascii Code)가 들어있음
-      > 아스키코드란?
-      > 1byte로 표현되는 256가지 숫자에 영어알파벳, 아라비아숫자, 특수기호를 매칭함
-      > ex) a입력하고 Enter키를 누르면, a키의 97번과 Enter키의 13,10번이 차례로 읽혀짐
+      > 아스키코드란?                  
+      > 1byte로 표현되는 256가지 숫자에 영어알파벳, 아라비아숫자, 특수기호를 매칭함                
+      > ex) a입력하고 Enter키를 누르면, a키의 97번과 Enter키의 13,10번이 차례로 읽혀짐                         
 - `char inputChar = (char)is.read();`
    - 키보드에서 입력한 문자를 직접 얻고싶다면 read()메소드로 읽은 아스키코드를 char타입으로 변환하면 됨
 
@@ -301,13 +301,13 @@ public class ScannerExample {
 
 - File 객체생성
    - 디렉토리 구분자
-     > File.separator 상수를 출력해보면 해당 운영체제에서 사용하는 디렉토리 구분자 확인 가능
-     > 윈도우에서는 \ 와 / 둘다 사용 ⇨ \를 디렉토리 구분자로 사용시 이스케이프문자(\\)로 기술해야 함
-     > 리눅스 or 유닉스는 / 만 사용
-   - File객체를 생성했다고해서 파일 or 디렉토리가 생성되는 것이 아님❗❗
-   - File객체를 통해 해당경로에 실제 파일이나 디렉토리가 있는지 확인하려면 `exists()메소드` 호출
-      - 생성자 매개값으로 주어진 경로가 유효하지 않더라도 컴파일에러나 예외가 발생하지 않음
-      - boolean isExist = file.exists(); 통해 경로가 있는지 확인
+     > File.separator 상수를 출력해보면 해당 운영체제에서 사용하는 디렉토리 구분자 확인 가능             
+     > 윈도우에서는 \ 와 / 둘다 사용 ⇨ \를 디렉토리 구분자로 사용시 이스케이프문자(\\)로 기술해야 함                  
+     > 리눅스 or 유닉스는 / 만 사용            
+   - File객체를 생성했다고해서 파일 or 디렉토리가 생성되는 것이 아님❗❗            
+   - File객체를 통해 해당경로에 실제 파일이나 디렉토리가 있는지 확인하려면 `exists()메소드` 호출          
+      - 생성자 매개값으로 주어진 경로가 유효하지 않더라도 컴파일에러나 예외가 발생하지 않음              
+      - boolean isExist = file.exists(); 통해 경로가 있는지 확인             
    - exist()메소드의 리턴값이 false라면 ⇨ createNewFile(), mkdir(), mkdirs()메소드로 파일 or 디렉토리를 생성할 수 있음   
 ```java
 // C:\Temp 디렉토리의 file.txt 파일을 File 객체로 생성
@@ -338,3 +338,214 @@ public class FileExample {
    }
 }
 ```
+
+### FileInputStream 클래스
+- InputStream의 하위 클래스
+- 파일로부터 바이트단위로 읽어들일때 사용하는 바이트기반 입력스트림
+- 바이트단위로 읽기 때문에 그림, 오디오, 비디오, 텍스트 파일등 모든 종류의 파일을 읽을 수 있음
+- FileInputStream 객체가 생성될때 파일이 존재하지 않으면 ⇨ FileNotFoundException을 발생시키므로 `try-catch문으로 예외처리`해야 함
+```java
+// FileInputStream 생성
+File file = new File("C:/temp/image.gif")
+FileInputStream fis = new FileInputStream(file);
+```
+
+```java
+// 전체 파일 읽기
+public class FileInputStreamExample {
+   public static void main(String[] args){
+      try {
+         FileInputStream fis = new FileInputStream("C:/temp/image.gif");
+         int readByteNo;
+         byte[] readBytes = new byte[100];
+         while(( readByteNo = fis.read(readBytes) ) != -1){
+              //읽은 바이트 배열(readBytes)을 처리
+         }
+         fis.close();
+      } catch(Exception e){
+         e.printStackTrace();
+      }
+   }
+}
+```
+### FileOutputStream 클래스
+- OutputStream의 하위 클래스
+- 바이트단위로 데이터를 파일에저장할때 사용하는 바이트기반 출력스트림
+- 바이트단위로 읽기 때문에 그림, 오디오, 비디오, 텍스트 파일등 모든 종류의 데이터를 파일로 저장할 수 있음
+- 파일이 이미 존재할 경우 ⇨ 데이터를 출력하면 파일을 덮어쓰며, 기존 파일내용이 사라짐
+- `기존 파일내용 끝에 데이터를 추가`할 경우 ⇨ FileOutputStream 생성자의 2번째 매개값을 `true`로 주면 됨
+
+```java
+// FileOutputStream 생성
+File file = new File("C:/Temp/image.gif");
+FileOutputStream fos = new FileOutputStream(file);
+
+FileOutputStream fos = new FileOutputStream("C:/Temp/image.gif", true); 
+// 파일이 이미 존재한다면, 데이터 출력시 기존파일 내용 끝에 데이터 추가함
+```
+```java
+//파일 복사
+public class FileOutputStreamExample {
+   public static void main(String[] args) throws Exception{
+      String originalFileName = "C:/Java/source/image.gif"
+      String targetFilename = "C:/Temp/image.gif"
+
+      FileInputStream fis = new FileInputStream(originalFileName);
+      FileOutputStream fos = new FileOutputStream(targetFileName);
+       
+      int readByteNo;
+      byte[] readBytes = new byte[100];
+      while( (readByteNo = fis.read(readBytes)) != -1) {
+         fos.write(readBytes, 0, readByteNo);
+      }
+
+      fos.flush();
+      fos.close();
+      fis.close();
+   }
+}
+```
+
+### FileReader 클래스
+- Reader의 하위클래스
+- 텍스트파일을 프로그램으로 읽어들일 때 사용하는 문자기반 스트림
+- FileReader 객체가 생성될때 파일이 존재하지 않으면 ⇨ FileNotFoundException을 발생시키므로 `try-catch문으로 예외처리`해야 함
+```java
+//텍스트 파일 읽기
+public class FileReaderExample{
+   public static void main(String[] args){
+      FileReader fr = new FileReader("C:/Java/source/FileReaderExample.java");
+      int readCharNo;
+      char[] cbuf = new char[100];
+      while( (readCharNo = fr.read(cbuf)) != -1) {
+         String data = new String(cbuf, 0, readCharNo);
+         System.out.print(data);
+      }
+      fr.close();
+   }
+}
+```
+
+### FileWriter 클래스
+- Writer의 하위클래스
+- 텍스트 데이터를 파일에 저장할 때 사용하는 문자 기반 스트림
+- FileWriter를 생성시 지정된 파일이 이미 존재할 경우 ⇨ 그 파일을 덮어쓰며, 기본 파일 내용이 사라짐
+- 기존 파일 내용 끝에 데이터를 추가할 경우 ⇨ FileWriter 생성자에 두번째 매개값으로 true를 주면 됨
+   - `FileWriter fw = new FileWriter( "C:/Temp/file.txt" , true);`
+ 
+```java
+// 문자열을 파일에 저장
+public class FileWriterExample {
+   public static void main(String[] args){   
+      File file = new File("C:/Temp/file.txt");
+      FileWriter fw = new FileWriter(file, true);
+      fw.write("FileWriter은 한글로된" + "\r\n");  
+      // 캐리지리턴(\r), 라인피드(\n)로 Enter와 동일한 역할 - 행을 바꾸는 역할
+      fw.write("문자열을 바로 출력할 수 있다." + "\r\n"); 
+      fs.flush();
+      fs.close();
+}
+```
+
+# 보조 스트림
+- 다른 스트림과 연결되어 여러 편리한 기능을 제공해주는 스트림
+- 보조스트림 일부가 FilterInputStream, FilterOutputStream의 하위 클래스이기 때문에 `필터(filter)스트림`이라고도 함
+- 보조스트림 기능
+   - 문자 변환
+   - 입출력 성능향상
+   - 기본데이터타입 입출력
+   - 객체 입출력
+- 보조스트림은 자체적으로 입출력 할 수 없기 때문에 입력소스와 바로연결되는 `입출력스트림에 연결`해서 사용
+- 보조스트림을 생성할때는 자신이 연결될 스트림을 생성자의 매개값으로 받음
+   - `보조스트림 변수명 = new 보조스트림(연결스트림);`
+   - 보조스트림은 또 다른 보조스트림에도 연결되어 스트림 체인을 구성할 수 있음
+
+```java
+// 보조스트림을 입력스트림에 연결
+InputStream is = System.in; // 콘솔입력스트림
+InputStreamReader reader = new InputStreamReader(is); // 문자변환보조스트림 InputStreamReader 
+
+// 보조스트림 여러개 연결
+InputStream is = System.in; // 입력스트림
+InputStreamReader reader = new InputStreamReader(is); // 보조스트림
+BufferedReader br = new BufferedReader(reader); // 성능향상 보조스트림 BufferedReader
+```
+
+### 문자변환 보조스트림 (InputStreamReader, OutputStreamWriter)
+- 소스스트림이 바이트 기반이지만 데이터가 문자일 때 사용
+
+<img src="https://user-images.githubusercontent.com/67494127/154801252-93904029-1ed6-4778-b660-8b3ff193dfa6.png" width="50%" height="80%">
+
+
+- InputStreamReader
+   - 바이트입력스트림에 연결되어 문자입력스트림인 Reader로 변환시키는 보조스트림
+   - `Reader reader = new InputStreamReader(바이트입력스트림);`
+
+```java
+InputStream is = System.in; // 콘솔로부터 얻는 InputStream이기 때문에 문자만 입력받음
+Reader reader = new InputStreamReader(is); 
+// Reader로 변환하면 강제캐스팅이나 문자배열로 바꾸는 작업이 생략됨
+
+FileInputStream fis = new FileInputStream("C:/file.txt");
+Reader reader = new InputStreamReader(fis);
+```
+
+- OutputStreamReader
+   - 바이트 출력스트림에 연결되어 문자출력 스트림인 Writer로 변환시키는 보조스트림
+   - `Writer writer = new OutputStreamWriter(바이트출력스트림);`
+
+```java
+FileOutputStream fos = new FileOutputStream("C:/file.txt"):
+Writer writer = new OutputStreamWriter(fos);
+```
+
+### 성능향상 보조스트림 (Buffered)
+- 버퍼(Buffer)사용시 장점
+   > 프로그램의 실행 성능은 입출력이 가장 늦은 장치를 따라감            
+   > 입출력 소스와 직접 작업하지 않고, 중간에 버퍼와 작업하게 되면      
+   > 프로그램은 성능이 좋은 버퍼와 작업하기 때문에 데이터를 빠르게 전송가능                 
+   > 저장장치의 경우 버퍼로부터 데이터를 한꺼번에 주고받기 때문에 입출력 횟수가 줄어들게 됨          
+- 메모리 버퍼 제공하여 프로그램 실행 성능 향상시키는 보조스트림
+   - 바이트 기반 스트림 : BufferedInputStream, BufferedOutputStream
+   - 문자 기반 스트림 : BufferedReader, BufferedWriter
+
+- BufferedInputStream, BufferedReader
+   - 입력소스로부터 자신의 내부버퍼크기만큼 데이터를 미리 읽고 버퍼에 저장해둠
+   - 프로그램은 외부의 입력소스로부터 직접 읽는 대신 버퍼로부터 읽음으로써 읽기 성능이 향상됨
+   - BufferedReader는 `readLine()메소드`를 갖고 있음
+      - 캐리지리턴(\r)과 라인피드(\n)로 구분된 행단위의 문자열을 한꺼번에 읽을 수 있음
+<img src="https://user-images.githubusercontent.com/67494127/154802422-de0106ca-b4fb-49ab-b35e-9d317c0d8106.png" width="40%" height="80%">
+
+
+```java
+BufferedInputStream bis = new BufferedInputStream(바이트입력스트림); //최대 8192 바이트 저장가능
+BufferedReader br = new BufferedReader(문자입력스트림); //최대 8192 문자 저장가능
+```
+
+```java
+InputStream is = system.in;
+Reader reader = new InputStreamReader(is);
+BufferedReader br = new BufferedReader(reader); // 버퍼스트림 생성
+
+System.out.print("입력 : "); 
+String lineString = br.readLine(); // Enter키를 입력하기전까지 콘솔에 입력한 모든 문자열을 한꺼번에 읽음
+System.out.println("입력된 값 출력 :" + lineString);
+```
+
+- BufferedOutputStream, BufferedWriter
+   - 프로그램에서 전송한 데이터를 내부버퍼에 쌓아두었다가 버퍼가 꽉차면, 버퍼의 모든 데이터를 한꺼번에 보냄
+   - 프로그램은 직접 데이터를 보내는 것이 아닌, 메모리버퍼로 데이터를 고속전송하기 때문에 실행 성능이 향상되는 효과를 얻음
+   - 주의❗ `버퍼가 가득찼을때만 출력`하기 때문에 마지막 자투리 데이터부분이 목적지로 가지 못하고 버퍼에 남을 수 있음
+      - 마지막 출력작업 마친 후, `flush()메소드를 호출`하여 버퍼에 잔류하고 있는 데이터를 모두 보내야 함
+
+<img src="https://user-images.githubusercontent.com/67494127/154802445-abc6df0d-0037-4909-b4c6-10b78bd6d152.png" width="40%" height="80%">
+
+```java
+BufferedOutputStream bos = new BufferedOutputStream(바이트출력스트림); //최대 8192 바이트 저장
+BufferedReader br = new BufferedReader(문자입력스트림); //최대 8192 문자 저장가능
+```
+### 기본타입 입출력 보조스트림
+
+### 프린터 보조스트림
+
+### 객체 입출력 보조스트림
