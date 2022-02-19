@@ -623,4 +623,98 @@ System.out.printf("현재 %1$tH시 %1$tM분 %1$S초\n", now)//현재 09시 31분
 // %tI(시 0~12)
 // %tH(2자리 시 0~23) , %tM(2자리 분) , %tS (2자리 초)
 ```
+
 ### 객체 입출력 보조스트림
+
+- 객체는 문자가 아니기때문에 바이트기반스트림으로 출력해야 함       
+- `객체 직렬화(serialization)`
+   - 메모리에 생성된 객체를 파일 or 네트워크로 출력(=저장)할 수 있음
+   - 객체를 출력하기 위해 객체의 데이터(필드값)를 일렬로 늘어선 연속적인 바이트로 변경하는 것 
+   - ObjectOutputStream : 바이트출력스트림과 연결되어 객체를 직렬화 하는 역할         
+   - ObjectoutputStream으로 객체 직렬화 하기위해서 `oos.writeObject(객체)메소드` 사용       
+
+- `역직렬화(deserialization)`
+   - 파일에 저장되어있거나 네트워크에서 전송된 객체를 읽을 수도 있음
+   - 입력스트림으로부터 읽어들인 연속적인 바이트를 객체로 복원하는 것
+   - ObjectInputStream : 바이트입력스트림과 연결되어 객체로 역직렬화 하는 역할
+   - ObjectInputStream의 `readobject()메소드`는 입력스트림에서 읽은 바이트를 역직렬화해서 객체로 생성함
+      > readobject()메소드의 리턴타입은 Ojbect타입이므로, 객체 원래의 타입으로 변환해야 함                
+      > `객체타입 변수명 = (객체타입) ois.readObject();`         
+      > 복수의 객체를 저장할경우, 출력된 객체 순서와 동일한 순서로 객체를 읽어야 함               
+
+<img src="https://user-images.githubusercontent.com/67494127/154808195-c8855646-f5d8-49be-8cf8-370939d65138.png" width="40%" height="80%">
+
+```java
+FileOutputStream fos = new FileOutputStream("C:/Temp/Object.dat");
+ObjectOutputStream oos = new ObjectOutputStream(fos);//바이트출력스트림과 연결
+
+//객체 직렬화를 위해 writeObject()메소드 사용
+oos.writeObject(new Integer(123));
+oos.writeObject(new int[]{9,8,7});
+oos.writeObject(new String("고양이");
+
+oos.flush();
+oos.close();
+fos.close();
+
+FileInputStream fis = new FileInputStream("C:/Temp/Object.dat");
+ObjectInputStream ois = new ObjectInputStream(fis); // 바이트입력스트림과 연결
+
+// readobject()메소드통해 입력스트림에서 읽은 바이트를 역직렬화해서 객체로 생성함
+Integer obj1 = (Integer) ois.readObject(); 
+int[] obj2 = (int[]) ois.readObject();
+String obj3 = (String) ois.readObject();
+
+ois.close();
+fis.close();
+```
+
+### 직렬화가 가능한 클래스(Serializable)
+- Serializable 인터페이스
+   - `public clas XXX implements Serializable { }`
+      - 자바는 Serializable 인터페이스를 구현한 클래스만 직렬화 할 수 있도록 제한함
+      - 필드나 메소드가 없는 빈 인터페이스이지만, 객체직렬화 할때 private필드를 포함한 모든 필드를 바이트로 변환해도 좋다는 표시 역할
+   - 객체를 직렬화하면 바이트로 변환되는 것은 필드들이고, 생성자 및 메소드는 직렬화에 포함되지 않음
+   - 역직렬화할때에는 필드 값만 복사됨
+   - 필드 선언시 static 또는 transient가 붙어있는 경우 직렬화가 되지 않음
+<img src="https://user-images.githubusercontent.com/67494127/154809520-72452682-d931-489b-8a03-5f1077133104.png" width="40%" height="80%">
+
+- serialVersionUID 필드
+   - 직렬화된 객체를 역직렬화할 때는 직렬화했을때와 같은 클래스를 사용해야함
+      - 클래스 이름이 동일하더라도 클래스 내용이 변경되면, 역직렬화는 실패함
+   - serialVersionUID 필드 : 같은 클래스임을 알려주는 식별자 역할을 함
+      - Serializable 인터페이스를 구현한 클래스를 구현하면 자동적으로 serialVersionUID 정적필드가 추가됨
+      - 클래스를 재컴파일 하면 serialVersionUID의 값이 달라짐
+   - `static final long serialVersionUID = 정수값 ;`
+      - 클래스 수정이 필요하다면 클래스 작성시 serialVersioinUID를 명시적으로 선언하면 됨
+      - 명시적으로 선언되어있으면, 컴파일시 serialVersionUID 필드가 추가되지 않기 때문에 동일한 값을 유지할 수 있음
+
+- wirteObject() 와 readObject()메소드
+   > 부모클래스가 Serializable 인터페이스를 구현하고 있지 않고            
+   > 자식클래스만 Serializable 인터페이스를 구현하고 있다면             
+   > 자식 객체를 직렬화 할때 부모의 필드는 직렬화에서 제외됨                
+   > 부모클래스 필드를 직렬화 하고 싶다면 2가지 방법 있음               
+      - 부모클래스가 Serializable 인터페이스를 구현하도록 함
+      - 자식클래스에서 writeObject()와 readObject()메소드를 선언해서 부모객체의 필드를 직접 출력시킴    
+```java
+Public class Parent{
+   public String field1;
+}
+```
+
+```java
+Public class Child extends Parent implements Serializable{
+   public String field2;
+   
+   private void writeObject (ObjectOutputStream out) throws IOException {
+      out.writeUTF(field1); // out.writXXX(부모필드); 부모객체의 필드값 출력
+      out.defaultWriteObject(); // 자식객체의 필드갑을 직렬화
+   }
+
+   private void ReadObject (ObjectInputStream in) throws IOException, ClassNotFoundException {
+      field1 = in.readUTF(); // 부모필드 = in.readXXX(); 부모객체의 필드값 읽어옴
+      int.defaultReadObject(); // 자식객체의 필드값 역직렬화
+   }
+}
+
+```
