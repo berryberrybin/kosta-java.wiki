@@ -209,8 +209,132 @@ System.out.println("입력된 문자 : " + strData);
 
 <img src="https://user-images.githubusercontent.com/67494127/154792438-fb38ae8c-0dbf-4d13-b590-c97094614c1a.png" width="40%" height="80%">
 
-
-
 ### System.out
+- `System 클래스`의 PrintStream 타입의 `정적필드 out`
+   - PrintStream이 OutputStream의 하위클래스이므로 out필드를 OutputStream타입으로 변환해서 사용할 수 있음
+   - `OutputStream os = System.out`
+   - 콘솔로 데이터를 출력함
+
+- OutputStream의 `write(intb)메소드` 또는 `write(byte[]b)메소드`를 이용하여 콘솔로 출력
+
+```java
+OutputStream os = System.out;
+for(byte b=48; b <58; b++){ 
+   os.write(b); // 0123456789 출력
+}
+os.write(10); // 라인피드(10)을 출력하면 다음행으로 넘어감
+
+for(byte b=97; b <123; b++){ 
+   os.write(b); // abcdefghijklmnopqrstuvwxyz 출력
+}
+os.write(10);
+
+String str = "가나다라마바사"; // 2byte로 표현되는 한글은 write(int b)메소드로 출력불가
+byte[] b = str.getBytes(); // 한글을 바이트배열로 얻은다음 wirte(byte[] b)메소드로 콘솔에 출력
+os.write(b); // 가나다라마바사 출력
+
+os.flush(); 
+```
+
+- `System.out.println()`
+   - OutputStream 타입으로 변환해서 콘솔에 출력하는 작업 번거로움
+   - out은 원래 PrintStream 타입의 필드이므로 PrintStream의 print() 또는 println()메소드를 사용시 편리해짐
+```java
+PrintStream ps = System.out;
+ps.println(...);
+// 위 방법이 번거로우므로 아래방법 사용
+System.out.println(...);
+```
+
+### Console 클래스
+- 콘솔에서 입력받은 문자열을 쉽게 읽을 수 있도록 java.io.Console클래스 제공
+- `Console console = System.console();`
+- Console 클래스에서 읽기메소드 종류
+   - `readLine()메소드` : 리턴타입 String, Enter키를 입력하기전의 모든 문자열을 읽음
+   - `readPassword()메소드` : 리턴타입 char[], 키보드 입력문자를 콘솔에 보여주지않고 문자열로 읽음
 
 
+- 주의) 이클립스에서 실행시 System.console()메소드는 null을 리턴하므로 명령프롬프트에서 실행
+[ 아이디와 패스워드를 콘솔로부터 읽기 ]
+```java
+public class ConsoleExample {
+   public static void main(String[]args){
+      Console console = System.console(); // console객체를 얻기위해 System의 정적메소드인 console()을 호출
+
+      System.out.print("아이디: ");
+      String id = console.readLine(); // Enter키를 입력하기전의 모든 문자열을 읽음
+
+      System.out.print("비밀번호: ");
+      char[] charPass = console.readPassword(); // 키보드 입력문자를 콘솔에 보여주지 않고 문자열을 읽음
+      String strPassword = new String(charPass); // char[]배열을 문자열로 생성
+   }
+}
+```
+### Scanner 클래스
+- Console 클래스는 콘솔로부터 문자열을 읽을 수 있지만 기본타입(정수,실수)값을 바로 읽을 수 없음
+- java.utill패키지의 Scanner클래스를 이용하면 콘솔로부터 기본타입의 값을 바로 읽을 수 있음 (❗java.io 패키지의 클래스 아님❗)
+```java
+public class ScannerExample {
+   public static void main(String[] args) {
+      Scanner scanner = new Scanner(System.in);
+      System.out.print("문자열 입력 > ");
+      String inputString = scanner.nextLine();
+
+      System.out.print("정수 입력 > ");
+      int inputInt = scanner.nextInt();
+
+      System.out.print("실수 입력 > ");
+      Double inputDouble = scanner.nextDouble();
+   }
+}
+```
+ 
+# 파일 입출력
+### File 클래스
+- File클래스는 IO 패키지(java.io)에서 제공
+- File 클래스 기능 
+   - ① 파일 정보를 얻는 기능 : 파일크기, 파일속성, 파일이름 등
+   - ② 파일 생성 및 삭제 기능
+   - ③ 디렉토리를 생성
+   - ④ 디렉토리에 존재하는 파일 리스트를 얻어내는 기능
+   - ⭐️ 파일의 데이터를 읽고 쓰는 기능은 없음 ⇨ 파일의 입출력은 스트림을 사용❗
+
+- File 객체생성
+   - 디렉토리 구분자
+     > File.separator 상수를 출력해보면 해당 운영체제에서 사용하는 디렉토리 구분자 확인 가능
+     > 윈도우에서는 \ 와 / 둘다 사용 ⇨ \를 디렉토리 구분자로 사용시 이스케이프문자(\\)로 기술해야 함
+     > 리눅스 or 유닉스는 / 만 사용
+   - File객체를 생성했다고해서 파일 or 디렉토리가 생성되는 것이 아님❗❗
+   - File객체를 통해 해당경로에 실제 파일이나 디렉토리가 있는지 확인하려면 `exists()메소드` 호출
+      - 생성자 매개값으로 주어진 경로가 유효하지 않더라도 컴파일에러나 예외가 발생하지 않음
+      - boolean isExist = file.exists(); 통해 경로가 있는지 확인
+   - exist()메소드의 리턴값이 false라면 ⇨ createNewFile(), mkdir(), mkdirs()메소드로 파일 or 디렉토리를 생성할 수 있음   
+```java
+// C:\Temp 디렉토리의 file.txt 파일을 File 객체로 생성
+File file = new File("C:\\Temp\\file.txt"); 
+File file = new File("C:/Temp/file.txt"); 
+```
+```java
+public class FileExample {
+   public static void main(String[] args) throws Exception {
+      File dir = new File("C:/Temp/Dir");
+      if(dir.exists() == false) { dir.mkdirs();} // 새로운 디렉토리 생성
+
+      File file1 = new File("C:/Temp/file.txt")
+      if(file1.exists() == false) { file1.createNewFile();} // 새로운 파일 생성
+
+      File temp = new File("C:/Temp");
+      File[] contents = temp.listFiles(); // 디렉토리에 포함된 파일 및 서브데릭토리 목록 전부를 String배열로 리턴
+      SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd. a. HH:mm"); // ex) 2022-02-19 오전 09:30 
+      for( File file : contents) {
+         System.out.print( sdf.format( new Date(file.lastModified()))); // lastModifed() - 마지막 수정날자 및 시간 리턴
+         if(file.isDirectory()){ // 디렉토리인지 여부
+            System.out.print("<DIR> : "+ file.getName());
+         }else{
+            System.out.print(file.length() + file.getName()); // 디렉토리가 아니면 파일크기 와 파일이름 리턴
+         }
+         System.out.println();
+      }
+   }
+}
+```
