@@ -417,3 +417,18 @@ public void run(){
 - notify() : 동기화 블록내에서 wait()에 의해 일시정지상태가 된 스레드 중 1개를 실행대기상태로 만듦
    - notifyAll() : wait()에 의해 일시정지상태가 된 모든 스레드들을 실행대기상태로 만듦
 
+# 데몬스레드
+- 주스레드의 보조역할을 하는 스레드
+   - 주스레드가 종료되면 같이 종료되는 특징을 가짐
+   - 데몬스레드 적용 ex) 워드프로세서의 자동저장기능, 가비지컬렉션, 미디어플레이어의 음악재생
+- 스레드를 데몬으로 만들기 위해 ⇨ 주 스레드가 `데몬이 될 스레드의 setDaemon(true)`을 호출하면 됨
+- 주의❗ start()메소드가 호출되고 나서 setDaemon(true)를 호출하면 IllegalThreadStateException이 발생
+   - start()메소드 호출 전에 setDaemon(true)를 호출해야 함
+
+```java
+public static void main(String[] args){
+   AutoSaveThread thread = new AutoSaveThread();
+   thread.setDaemon(true); // start()메소드 호출전에 setDaemon(true)호출해야 함
+   thread.start();
+}
+```
