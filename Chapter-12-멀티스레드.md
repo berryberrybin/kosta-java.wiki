@@ -379,6 +379,8 @@ public class printThread extends Thread {
 ### Thread.yield()
 - `실행중`에 우선순위가 동일한 다른 스레드에게 실행을 양보하고 `실행대기상태가 됨`
 - 반복문에서 무의미한 반복이 되지 않도록 도와줌
+   > work가 false라면 while문은 어떠한 실행문도 실행하지 않고, 무의미한 반복을 함
+   > Thread.yield()를 통해 work가 false라면 다른 스레드에게 실행기회를 줄 수 있음
 ```java
 public void run(){
     while(true){
@@ -386,7 +388,7 @@ public void run(){
             System.out.println("Thread A 작업 내용 : ");
         }
         else{
-            Thread.yield();
+            Thread.yield(); 
         }
     }
 }
@@ -396,10 +398,10 @@ public void run(){
 - 다른 스레드의 종료를 기다리는 메서드
    - join()메소드를 호출한 스레드는 일시정지상태가 됨                
    - 실행대기상태로 가려면, join()메소드를 멤버로 가지는 스레드가 종료되거나, 매개값으로 주어진 시간이 지나야 함               
-<img src="https://user-images.githubusercontent.com/67494127/154838497-29db63bb-8c58-4d09-99d6-0b9361860d58.png" width="40%" height="80%">                  
+<img src="https://user-images.githubusercontent.com/67494127/154838497-29db63bb-8c58-4d09-99d6-0b9361860d58.png" width="50%" height="80%">                  
 
-   > threadB.join()을 호출하면 ThreadA는 일시정지(Timed-Waiting) 상태가 됨
-   > ThreadA는 ThreadB의 종료를 기다렸다가 종료되었을 때, 실행대기(Runnable) 상태가 됨
+   > threadB.join()을 호출하면 ThreadA는 일시정지(Timed-Waiting) 상태가 됨                     
+   > ThreadA는 ThreadB의 종료를 기다렸다가 종료되었을 때, 실행대기(Runnable) 상태가 됨                             
 
 ### wait(), notify(), notifyAll()
 - Thread 클래스가 아닌 ⭐️Object 클래스에 선언된 메서드⭐️
