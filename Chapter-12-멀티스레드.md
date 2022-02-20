@@ -339,22 +339,23 @@ try{
 }
 ```
 
-### thread.interrup()
+### thread.interrupt()
 - run()메소드를 정상종료 시킬 수 있음
-   - 스레드가 ⭐️일시정지상태에 있을때⭐️ InterruptedException 예외를 발생시키는 역할
+   - 스레드가 ⭐️일시정지상태⭐️에 있을때 **InterruptedException 예외를 발생**시키는 역할
    - stop()메소드로 스레드를 갑자기 종료시, 스레드가 사용중이던 자원들이 불안전한 상태로 남겨져 사용을 권장하지 않음
-- 스레드가 실행대기❗ or 실행상태❗에서는 InterruptedException이 발생하지 않음
-   - 스레드가 일시정지상태가 되지 않으면 interrupt()메소드는 의미가 없어 종료하기 위해 가장 짧은 시간인 Thread.sleep(1)을 호출해야 함
+- 스레드가 ❗실행대기❗ or ❗실행상태❗에서는 InterruptedException이 발생하지 않음
+   - 스레드가 일시정지상태가 되지 않으면 interrupt()메소드는 의미가 없음 ⇨ 일시정지상태로 만들기위해 가장 짧은 시간인 `Thread.sleep(1)을 호출`해야 함
    - 일시정지를 만들지않고, interrupt() 호출되었는지 확인하는 2가지 방법
-      - boolean status = Thread.interrupted(); // 정적메소드
-      - boolean status = objTrhead.isInterrupted(); //인스턴스 메소드
+      - `boolean status = Thread.interrupted();` // 정적메소드
+      - `boolean status = objThread.isInterrupted();` //인스턴스 메소드
 ```java
 public class printThread extends Thread {
    public void run(){
       try{ 
          while(true){
             System.out.println("실행중");
-            Thread.sleep(1);
+            // InterruptedException 예외 발생시키기 위해서 sleep()호출
+            Thread.sleep(1); 
          }
       } catch(InterruptedException e){...}
       System.out.println("실행종료");
