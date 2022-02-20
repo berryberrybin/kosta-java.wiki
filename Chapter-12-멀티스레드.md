@@ -379,8 +379,8 @@ public class printThread extends Thread {
 ### Thread.yield()
 - `실행중`에 우선순위가 동일한 다른 스레드에게 실행을 양보하고 `실행대기상태가 됨`
 - 반복문에서 무의미한 반복이 되지 않도록 도와줌
-   > work가 false라면 while문은 어떠한 실행문도 실행하지 않고, 무의미한 반복을 함
-   > Thread.yield()를 통해 work가 false라면 다른 스레드에게 실행기회를 줄 수 있음
+   > work가 false라면 while문은 어떠한 실행문도 실행하지 않고, 무의미한 반복을 함              
+   > Thread.yield()를 통해 work가 false라면 다른 스레드에게 실행기회를 줄 수 있음                   
 ```java
 public void run(){
     while(true){
