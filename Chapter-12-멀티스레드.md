@@ -54,10 +54,14 @@ class Task implements Runnable {
 }
 ```
 ```java
-// Runnable은 작업내용을 갖고있는 객체이지 실제 스레드가 아님
-Runnable task = new Task(); //Runnalbe 구현객체를 생성한 후,
-Thread thread = new Thread(task); // 이를 매개값으로해서 Thread 생성자를 호출하면 작업스레드가 생성됨 
-thread.start(); // 작업스레드는 생성되는 즉시 실행되는 것이 아니라 .start()메소드를 호출해야만 실행됨
+public class TaksExample{
+   public static void main(String[] args){
+      // Runnable은 작업내용을 갖고있는 객체이지 실제 스레드가 아님
+      Runnable task = new Task(); //Runnalbe 구현객체를 생성한 후,
+      Thread thread = new Thread(task); // 이를 매개값으로해서 Thread 생성자를 호출하면 작업스레드가 생성됨 
+      thread.start(); // 작업스레드는 생성되는 즉시 실행되는 것이 아니라 .start()메소드를 호출해야만 실행됨
+   }
+}
 ```
 **[ 코드 절약방법 2가지 ]**
 - ① 익명구현객체 : Thread 생성자를 호출할때 Runnable익명객체를 매개값으로 사용
@@ -79,4 +83,145 @@ Thread thread = new Thread( ()->{
 });
 ```
 
+### Thread 하위클래스로부터 생성
+- 작업스레드가 실행할작업을 Runnable로 만들지 않고, Thread의 하위클래스로 작업스레드를 정의하면서 작업내용을 포함시킬수 있음
+- Thread 클래스를 상속한 후, run메소드를 재정의(overriding)해서 스레드가 실행할 코드를 작성
+```java
+public class WorkerThread extends Thread {
+   @Override
+   public void run(){
+      // 스레드가 실행할 코드
+   }
+}
+```
+```java
+public class WorkerThreadExam {
+   public static void main(String[] args){
+      Thread thread = new WorkerThread();
+      thread.start
+   }
+}
+```
+[ 코드 절약 방법 ]
+- Thread 익명객체로 작업스레드 객체를 생성할 수 있음
+```java
+Thread thread = new Thread(){
+   public void run(){
+      //스레드가 실행할 코드;
+   }
+};
+```
 
+# 스레드 활용
+### 스레드 이름
+- 메인스레드는 "main", 직접생성한 스레드는 "Thread-n"이라는 이름으로 설정됨
+   - 이름 설정하고 싶을때 : `thread.setName("스레드 이름");`
+   - 이름 알고 싶을때 : `thread.getName();`
+   - setName()과 getName()은 Thread의 인스턴스 메소드이므로 스레드 객체의 참조가 필요함
+- 스레드 객체의 참조를 갖고 있지 않다면 currentThread()로 현재 스레드의 참조를 얻을 수 있음         
+   -`Thread thread = Thread.currentThread();`
+
+### 스레드 우선순위
+- 멀티스레드는 동시성(Concurrency) 또는 병렬성(Parralleism)으로 실행됨
+   - `동시성(Concurrency)` : 하나의 코어에서 `멀티스레드가 번갈아가며` 실행하는 성질
+   - `병렬성(Parralleism)` : 멀티코어에서 개별스레드를 동시에 실행하는 성질
+- 스레드 스케줄링 2가지 방식
+   - `스레드 개수 > 코어 수` 경우 스레드를 어떤 순서에 의해 동시성으로 실행할 것인가 결정해야 함
+   - 스레드 스케줄링에 의해 스레드들은 짧은시간에 번갈아가면서 run()메소드를 조금씩 실행함                  
+   - ① 순환할당 (Round-Robin) 방식
+      - 시간할당량(Time Slice)를 정해서 하나의 스레드를 정해진 시간만큼 실행하고, 다시 다른 스레드를 실행하는 방식  
+      - 자바가상기계에 의해 정해지므로 코드로 제어 불가                 
+   - ②  우선순위 (priority) 방식
+      - 우선순위가 높은 스레드가 실행상태를 더 많이 가지도록 스케줄링 
+      - 스레드 객체에 우선순위 번호를 부여할 수 있기때문에 개발자가 코드로 제어할 수 있음                
+         > 우선순위는 1(우선순위 낮음) ~ 10(우선순위 높음)까지 부여               
+         > 우선순위를 부여하지 않으면 기본적으로 5의 우선순위를 할당받음                  
+      - 우선순위 변경 방법 : `thread.setPriority(우선순위);`    
+         > thread.setPriority(7); - 매개값으로 1~10 중 직접 값을 넣어도 됨        
+         > thread.setPriority(Thread.MAX_PRIORITY); - 10에 해당                    
+         > thread.setPriority(Thread.NORN_PRIORITY); - 5에 해당                
+         > thread.setPriority(Thread.MIN_PRIORITY); - 1에 해당              
+
+# 동기화 메소드와 동기화 블록
+- `임계영역 (critical section)`
+   - 멀티스레드 프로그램에서 스레드들이 객체를 공유해서 작업시 스레드가 사용중인 객체를 다른 스레드가 변경할 수 없도록 해야함
+   - `단하나의 스레드만 실행`할 수 있는 `코드영역`을 임계영역(critical section)이라고 함
+   - 자바는 임계영역을 지정하기 위해서 동기화(synchronized)메소드와 동기화블록을 제공함
+   - 스레드가 객체 내부의 `동기화 메소드 or 블록`에 들어가면 즉시 객체에 잠금을 걸어 다른 스레드가 임계영역코드를 실행하지 못하도록 함
+- 동기화 메소드 or 블록 만드는 방법
+   - `synchronized` 키워드 활용
+   - `동기화 메소드`
+      - 메소드 전체 내용이 임계영역
+      - 스레드가 동기화메소드를 실행하는 즉시 객체에는 잠금이 일어나고, 스레드가 동기화메소드를 종료하면 잠금이 풀림
+   - `동기화 블록`
+      - 메소드 전체 내용이 아니라, 일부내용만 임계영역으로 만들고 싶을때 사용   
+      - 공유객체가 객체 자신이면 this를 넣을 수 있음
+
+```java
+// 동기화 메소드
+public synchronized void method(){
+   // 임계영역 ;
+}
+
+// 동기화 블록
+public void method(){
+   //여러 스레드가 실행가능 영역
+   sychronized(공유객체) {
+      // 임계영역;
+   }
+   // 여러 스레드가 실행가능 영역
+}
+```
+[ 예제 ]
+```java
+// 메인스레드가 실행
+public class MainThreadExample{
+   public static void main(String[] args){
+      Calculator calculator = new Calculator();
+
+      User1 user1 = new User1(); //User1스레드 생성
+      user1.setCal(calculator); //공유객체 설정
+      user1.start(); //User1스레드 시작
+
+      User2 user2 = new User2(); //User2스레드 생성
+      user2.setCal(calculator); //공유객체 설정
+      user2.start(); //User2스레드 시작
+   }
+}
+```
+```java
+//공유객체
+public class Calculator{
+   private int memory;
+   public int getMemory(){
+      return memory;
+   }
+
+   public void setMemory(int memory){
+      this.memory = memory;
+      try{
+         Thread.sleep(2000); // 스레드를 2초간 일시정지
+      }catch(InterruptedException e){...}
+
+      // [출력] 스레드이름 : 메모리값
+      System.out.println(Thread.currentThread().getName()+" : "+this.memory);
+   }
+}
+```
+```java
+public class User1 extends Thread{
+   private Calculator calculator;
+   public void setCal(Calculator calculator){
+      this.setName("User1"); //스레드 이름을 User1로 저장
+      this.calculator = claculator; // 공유객체인 Calculator를 필드에 저장
+   }
+   public void run(){
+      calculator.setMemory(100); //공유객체인 Calculator의 메모리에 100 저장
+   }
+}
+```
+
+```java
+```
+
+   
