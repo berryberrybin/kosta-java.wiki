@@ -172,7 +172,11 @@ public void method(){
    // 여러 스레드가 실행가능 영역
 }
 ```
-[ 예제 ]
+**[ 예제 ]**
+- ❶ 공유객체 사용할때 주의할 점
+   > User1 스레드가 Calculator 객체의 memory필드에 100을 먼저 저장하고, 2초간 일시정지 상태           
+   > 그동안 User2 스레드가 momory 필드값을 50으로 변경        
+   > 2초 후 User1 스레드가 다시 실행상태가 되어 memory필드 값 출력시 User2가 저장한 50이 나옴          
 ```java
 // 메인스레드가 실행
 public class MainThreadExample{
@@ -222,6 +226,191 @@ public class User1 extends Thread{
 ```
 
 ```java
+public class User2 extends Thread{
+   private Calculator calculator;
+   public void setCal(Calculator calculator){
+      this.setName("User2"); //스레드 이름을 User2로 저장
+      this.calculator = claculator; // 공유객체인 Calculator를 필드에 저장
+   }
+   public void run(){
+      calculator.setMemory(50); //공유객체인 Calculator의 메모리에 100 저장
+   }
+}
+```
+- ❷ 동기화 메소드로 수정된 공유객체             
+   > setMemory()메소드에 synchronized 사용하여 동기화 메소드로 변경                  
+   > User1 스레드가 setMemory()를 실행할 동안 User2스레드가 setMemory() 실행불가                 
+   > User1은 100, User2는 50이 출력                
+```java
+public class Calculator {
+   private int memory;
+   public int getMemory(){
+      return memory;
+   }
+   public synchronized void setMemory(int memory){
+      this.memory = memory;
+      try{
+         Thread.sleep(2000);
+      }catch(InteruptedException e){...}
+      System.out.println(Thread.currentThread().getName()+" : "+this.memory);
+   }
+}
 ```
 
-   
+- ❸ 동기화 블록
+   > synchronized(this)를 통해 동기화 블록 설정                  
+   > this의 의미 : `공유객체인 Calculator의 참조(잠금대상)`                 
+   > 스레드가 동기화 블록으로 들어가면 this(Calculator 객체)를 잠그고, 동기화 블록을 실행              
+   > 동기화블록을 모두 실행할 때까지다른 스레드들은 this(Calculator 객체)의 모든 동기화메소드 또는 동기화 블록을 실행불가                 
+```java 
+public void setMemory(int memory){
+   synchronized(this){
+      this.memory = memory;
+      try{
+         Thread.sleep(2000);
+      }catch(InteruptedException e){...}
+      System.out.println(Thread.currentThread().getName()+" : "+this.memory);
+   }
+}
+```
+
+
+# 스레드 상태
+### 스레드 상태 종류
+- 스레드 객체를 생성하고, start()메소드 호출시 바로 스레드가 실행되는 것이 아닌 `실행대기상태`가 됨
+- 스레드는 실행대기상태와 실행상태를 번걸아가면서 자신의 run()메소드를 조금씩 실행함
+- 실행상태에서 실행대기상태가 아닌 일시정지상태로 가기도 함 
+   - `실행대기상태` : 아직 스케줄링 되지 않아 실행을 기다리고 있는 상태
+   - `실행(Running)상태` : 실행대기상태에 있는 스레드 중에서 스레드 스케줄링으로 선택된 스레드가 CPU를 점유하고, run()메소드를 실행하는 상태
+   - `일시정지상태` : 스레드가 실행할 수 없는 상태이며, 스레드가 `다시 실행상태로` 가기 위해서는 `일시정지상태에서 실행대기상태로 가야함`   
+   - `종료상태` : 실행상태에서 더이상 실행할 코드가 없어 run()메소드가 종료될 때
+
+### getState()메소드
+   - Thread 클래스의 getState()메소드 활용하여 `스레드 상태` 확인 가능
+   - 스레드 상태에 따라 `Thread.State 열거상수`를 리턴함
+      > 객체생성 : NEW              
+      > 실행대기 : RUNNABLE         
+      > 일시정지 : WAITING, TIMED_WAITING, BLOCKED       
+      > 종료 : TERMINATED           
+```java
+public class StatePrintThread extends Thread {
+   private Thread targetThread;
+
+   public StatePrintThread(Thread targetThread){
+      this.targetThread = targetThread;
+   }
+   public void run(){
+      while(true){
+         Thread.State state = targetThread.getState(); // 스레드 상태 얻기
+         if(state == Thread.State.NEW) { // 객체생성상태일경우 실행대기상태로 만듦
+            targetThread.start();
+         }
+         if(state == Thread.State.TERMINATED){ // 종료상태일경우 while문을 종료함
+            break;
+         }
+      }
+   }
+```
+```java
+public class TargetThread extends Thread{
+   public void run(){...}
+}
+```
+```java
+public class ThreadStateExample{
+   public static void mian(String[] args){
+      StatePrintThread spt = new SatePrintThread(new TargeThread());
+      spt.start();
+   }
+}
+```
+## 스레드 상태 제어
+   - `스레드 상태제어` : 실행중인 스레드의 상태를 변경하는 것
+### Thread.sleep()
+- 주어진 시간동안 `일시정지`, 주어진시간이 지나면 자동적으로 실행대기상태가 됨
+- `Thread.sleep(1000)`; 1초동안 일시정지상태, 밀리세컨드(1/1000)단위
+- 주어진 시간이 되기전에 interrupt()메소드가 호출되면 InterruptedException이 발생하므로 예외처리 반드시 필요함
+```java
+try{
+   Thread.sleep(3000);
+}catch(InterruptedException e){
+   // thread.interrupt(); 호출시 실행됨
+   // 실행대기 또는 실행상태에서는 InterruptedException이 발생하지 않음
+}
+```
+
+### thread.interrup()
+- run()메소드를 정상종료 시킬 수 있음
+   - 스레드가 ⭐️일시정지상태에 있을때⭐️ InterruptedException 예외를 발생시키는 역할
+   - stop()메소드로 스레드를 갑자기 종료시, 스레드가 사용중이던 자원들이 불안전한 상태로 남겨져 사용을 권장하지 않음
+- 스레드가 실행대기❗ or 실행상태❗에서는 InterruptedException이 발생하지 않음
+   - 스레드가 일시정지상태가 되지 않으면 interrupt()메소드는 의미가 없어 종료하기 위해 가장 짧은 시간인 Thread.sleep(1)을 호출해야 함
+   - 일시정지를 만들지않고, interrupt() 호출되었는지 확인하는 2가지 방법
+      - boolean status = Thread.interrupted(); // 정적메소드
+      - boolean status = objTrhead.isInterrupted(); //인스턴스 메소드
+```java
+public class printThread extends Thread {
+   public void run(){
+      try{ 
+         while(true){
+            System.out.println("실행중");
+            Thread.sleep(1);
+         }
+      } catch(InterruptedException e){...}
+      System.out.println("실행종료");
+   }
+}
+```
+```java
+public class printThread extends Thread {
+   public void run(){
+      while(true){
+      System.out.println("실행중");
+         if(Thread.interrupted()) { // Thread.sleep(1)을 사용하지 않고, while문 빠져나옴
+            break;
+         }
+      }
+      System.out.println("실행종료");
+   }
+}
+```
+
+### Thread.yield()
+- `실행중`에 우선순위가 동일한 다른 스레드에게 실행을 양보하고 `실행대기상태가 됨`
+- 반복문에서 무의미한 반복이 되지 않도록 도와줌
+```java
+public void run(){
+    while(true){
+        if(work){
+            System.out.println("Thread A 작업 내용 : ");
+        }
+        else{
+            Thread.yield();
+        }
+    }
+}
+```
+
+### thread.join()
+- 다른 스레드의 종료를 기다리는 메서드
+   - join()메소드를 호출한 스레드는 일시정지상태가 됨                
+   - 실행대기상태로 가려면, join()메소드를 멤버로 가지는 스레드가 종료되거나, 매개값으로 주어진 시간이 지나야 함               
+<img src="https://user-images.githubusercontent.com/67494127/154838497-29db63bb-8c58-4d09-99d6-0b9361860d58.png" width="40%" height="80%">                  
+
+   > threadB.join()을 호출하면 ThreadA는 일시정지(Timed-Waiting) 상태가 됨
+   > ThreadA는 ThreadB의 종료를 기다렸다가 종료되었을 때, 실행대기(Runnable) 상태가 됨
+
+### wait(), notify(), notifyAll()
+- Thread 클래스가 아닌 ⭐️Object 클래스에 선언된 메서드⭐️
+   - 모든 공유객체에서 호출이 가능함
+   - 주의❗ 이 메소드들은 `동기화 메서드 or 블록에서만` 호출할 수 있음
+- 2개의 스레드를 교대로 번갈아가며 실행해야 할 경우 사용
+- 정확한 교대작업을 위해 자신의 작업이 끝나면 상대방스레드를 일시정지상태에서 풀어주고, 자신은 일시정지상태로 만드는 것           
+   > 한 스레드가 작업을 완료하면 notify()메소드를 호출 ⇨ 일시정지상태에 있는 다른 스레드를 실행대기상태로 만듦            
+   > 자신은 2번 작업되지 않도록 wait()메소드 호출 ⇨ 일시정지상태로 만듦               
+- wait() : 동기화(synchronized)블록 내에서 스레드를 일시정지상태로 만듦
+   - 매개값으로 시간이 주어지지 않으면 notify() of notifyAll()에 의해 실행대기상태로 감
+   - wait(long mills) : notify()하기전에 매개값으로 주어진 시간이 지나면 자동적으로 실행대기상태가 됨
+- notify() : 동기화 블록내에서 wait()에 의해 일시정지상태가 된 스레드 중 1개를 실행대기상태로 만듦
+   - notifyAll() : wait()에 의해 일시정지상태가 된 모든 스레드들을 실행대기상태로 만듦
+
