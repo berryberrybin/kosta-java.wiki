@@ -49,7 +49,7 @@ interface 인터페이스명  {
       > MyInterface에 디폴트메소드 선언하면 구현클래스인 MyClassA에서 실체메소드 작성할 필요가 없음                  
       > MyClassB는 기존 정의된 디폴트메소드를 써도 되고, 필요에 따라 재정의하여 사용할 수도 있음                
 
-<img src="https://user-images.githubusercontent.com/67494127/155165609-9a108b99-4c34-493a-97a1-0ef1abb589f3.png" width="80%" height="80%">          
+<img src="https://user-images.githubusercontent.com/67494127/155165609-9a108b99-4c34-493a-97a1-0ef1abb589f3.png" width="60%" height="80%">          
 
 ### 정적 선언(Static Method)
 - 디폴트 메소드와 달리 객체가 없어도 인터페이스만으로 호출이 가능 ⇨ `인터페이스이름.메소드이름()`으로 호출가능
