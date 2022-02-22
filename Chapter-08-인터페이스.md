@@ -40,16 +40,16 @@ interface 인터페이스명  {
 - `[public] default 리턴타입 메소드명(매개변수,···){···}` 
    - `default` 키워드가 리턴타입 앞에 붙음
    - public 특성을 갖고 있어 public을 생략해도 자동적으로 컴파일 과정에서 붙음
-- 자바8에서 디폴트메소드 허용이유
+- 자바8에서 디폴트메소드 허용이유 및 필요성
    - 기존인터페이스를 확장해서 새로운 기능을 추가하기 위해 허용 
    - 디폴트메소드는 인터페이스의 모든 구현객체가 갖고있는 기본메소드라고 생각하면 됨
    - 특정 구현객체는 디폴트메소드 내용이 맞지 않는다면 재정의(Overriding)하면 됨 
+      > MYInterface 인터페이스와 이를 구현한 MyClassA 클래스를 생성함                  
+      > 차후 MYInterface에 기능이 더 필요하여 추상메소드를 추가시 MyClassA에 실체메소드를 추가하는 수정작업이 필요함                       
+      > MyInterface에 디폴트메소드 선언하면 구현클래스인 MyClassA에서 실체메소드 작성할 필요가 없음                  
+      > MyClassB는 기존 정의된 디폴트메소드를 써도 되고, 필요에 따라 재정의하여 사용할 수도 있음                
 
 <img src="https://user-images.githubusercontent.com/67494127/155165609-9a108b99-4c34-493a-97a1-0ef1abb589f3.png" width="80%" height="80%">          
-   > MYInterface 인터페이스와 이를 구현한 MyClassA 클래스를 생성함                  
-   > 차후 MYInterface에 기능이 더 필요하여 추상메소드를 추가시 MyClassA에 실체메소드를 추가하는 수정작업이 필요함                
-   > MyInterface에 디폴트메소드 선언하면 구현클래스인 MyClassA에서 실체메소드 작성할 필요가 없음                  
-   > MyClassB는 기존 정의된 디폴트메소드를 써도 되고, 필요에 따라 재정의하여 사용할 수도 있음                
 
 ### 정적 선언(Static Method)
 - 디폴트 메소드와 달리 객체가 없어도 인터페이스만으로 호출이 가능 ⇨ `인터페이스이름.메소드이름()`으로 호출가능
@@ -61,7 +61,7 @@ interface 인터페이스명  {
 - 인터페이스 메소드를 호출하면 인터페이스는 객체의 메소드를 호출
 - 객체는 인터페이스에서 정의된 추상메소드와 완전 동일한 실체메소드를 갖고 있어야 함
 - 이러한 객체를 인터페이스의 구현(implement)객체라고 하며, 구현객체를 생성하는 클래스를 구현클래스라고 함
-<img src="https://user-images.githubusercontent.com/67494127/155148590-a44d4ee7-6ca8-4751-9489-41683b9604f9.png" width="40%" height="80%">
+<img src="https://user-images.githubusercontent.com/67494127/155148590-a44d4ee7-6ca8-4751-9489-41683b9604f9.png" width="60%" height="80%">
 
 ### 구현클래스
 - `public class 구현클래스명 implements 인터페이스A, 인터페이스B { // 실체메소드작성 }`
@@ -91,7 +91,7 @@ public abstract class Television implements RemoteControl{
    > `rc = new Television();` ⇨ 구현객체 대입         
    > `rc = new Audio();` ⇨ Audio객체를 인터페이스 타입에 대입         
    
-<img src="https://user-images.githubusercontent.com/67494127/155159000-cb4d9302-574c-4b3a-b85f-5e5ed5f34d04.png" width="40%" height="80%">
+<img src="https://user-images.githubusercontent.com/67494127/155159000-cb4d9302-574c-4b3a-b85f-5e5ed5f34d04.png" width="60%" height="80%">
 
 
 ### 익명구현객체
