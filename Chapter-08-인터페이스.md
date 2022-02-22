@@ -45,7 +45,7 @@ interface 인터페이스명  {
    - 디폴트메소드는 인터페이스의 모든 구현객체가 갖고있는 기본메소드라고 생각하면 됨
    - 특정 구현객체는 디폴트메소드 내용이 맞지 않는다면 재정의(Overriding)하면 됨 
 
-<img src="https://user-images.githubusercontent.com/67494127/155165609-9a108b99-4c34-493a-97a1-0ef1abb589f3.png" width="40%" height="80%">
+<img src="https://user-images.githubusercontent.com/67494127/155165609-9a108b99-4c34-493a-97a1-0ef1abb589f3.png" width="80%" height="80%">
 
 ### 정적 선언(Static Method)
 - 디폴트 메소드와 달리 객체가 없어도 인터페이스만으로 호출이 가능 ⇨ `인터페이스이름.메소드이름()`으로 호출가능
