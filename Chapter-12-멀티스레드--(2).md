@@ -251,18 +251,24 @@ executorService.submit( new Runnable() {
    - 스레드가 작업도중 interrupt되면 InterruptedException 발생 
    - 작업도중 예외가 발생하면 ExecutionException 발생
 
-- 리턴값이 없고 1~10까지 합을 출력하는 작업을 Runnable 객체로 생성하고, 스레드풀의 스레드가 처리하도록 요청한 것
+- **리턴값이 없는 작업완료 통보 예시 코드**                 
+   > 리턴값이 없고 1~10까지 합을 출력하는 작업을                  
+   > Runnable 객체로 생성하고, 스레드풀의 스레드가 처리하도록 요청한 것              
+   - ❶ 스레드풀 생성 : ExecutorService 구현객체 생성, newFixedThreadPool() 메소드 이용
+   - ❷ 작업처리 요청 : 리턴값이 없는 작업은 `Runnalbe 객체`로 생성
+   - ❸ 결과값이 없는 작업요청은 `submit(Runnable task) 메소드` 이용, submit()메소드는 `즉시 Future객체 리턴함`
+   - ❹ Future의 get()메소드 호출하면 `스레드가 작업완료될때까지 블로킹됨` 
+   - 1~10까지 더하는 스레드가 완료될때까지 메인스레드가 대기함 ⇨ 즉, "작업처리완료"라는 출력으로 넘어가지 않음 
+   - ❺ 만약 `future.get();`이 없었다면 1~10까지 합이 출력되기도 전에 main스레드가 진행되어 "작업처리 완료"가 출력될 수도 있음                    
 ```java
-// 리턴값이 없는 작업완료 통보
 public class NoResultExample{
    public static void main(String[] args) {
-      // 스레드풀 생성 = ExecutorService 구현객체 생성
-      // newFixedThreadPool() 메소드 이용 
+      // ❶ 스레드풀 생성 
       ExecutorService executorService = Executors.newFixedThreadPool(
          Runtime.getRuntime().availableProcessors()
       );
 
-      // 작업처리 요청 - 리턴값이 없는 작업은 Runnalbe 객체로 생성
+      // ❷ 리턴값이 없는 작업처리 요청 
       Runnable runnable = new Runnable() {
          @Override
          public void run() {
@@ -271,14 +277,52 @@ public class NoResultExample{
             System.out.println( sum );
          }
       };
-      // 결과값이 없는 작업요청은 submit(Runnable task) 메소드 이용
-      // submit()메소드는 즉시 Future객체 리턴함
-      Future future = executorService.submit(runnable); 
 
-      try { 
-          // Future의 get()메소드 호출하면 스레드가 작업을 완료할때까지 블로킹됨 
-         future.get(); // 여기서는 1~10까지 더하는 스레드가 완료될때까지 메인스레드가 대기함 ⇨ 즉, "작업처리완료"라는 출력으로 넘어가지 않음 
-         System.out.println("작업처리 완료"); // 만약 future.get();이 없었다면 1~10까지 합이 출력되기도 전에 main스레드가 진행되어 "작업처리 완료"가 출력될 수도 있음
+      Future future = executorService.submit(runnable); // ❸
+
+      try {  
+         future.get(); // ❹
+         System.out.println("작업처리 완료"); // ❺ 
+      } catch(Exception e) { e.getMessage(); }
+      
+      executorService.shutdown();
+   }
+```
+
+### 리턴값이 있는 작업완료 통보
+- 스레드풀의 스레드가 작업완료 후에 애플리케이션이 처리결과를 얻어야 할 경우 ⇨ 작업객체를 Callable로 생성하면 됨
+- **리턴값이 있는 작업완료 통보 예시 코드**                 
+   > 1~10까지의 합을 리턴하는 작업을                   
+   > Callable 객체로 생성하고, 스레드풀의 스레드가 처리하도록 요청한 것              
+   - ❶ 리턴값이 있는 작업처리 요청 : Callable 객체로 생성, call()메소드가 Integer타입 리턴
+   - Callable<T> task에서 제네릭타입 파라미터 T는 call()메소드가 리턴하는 타입
+   - ❷ Callable 작업의 처리요청도 Runnable과 마찬가지로 ExecutorService의 submit()메소드를 호출
+   - submit()메소드는 작업큐에 Callable객체를 저장하고 즉시 Future<T>를 리턴함
+   - ❸ 스레드풀의 스레드가 Callable 객체의 call()메소드를 모두 실행하고 T타입의 값을 리턴하면, Future<T>의 get()메소드는 블로킹이 해제되고, T타입의 값을 리턴함
+```java
+public class ResultByCallableExample{
+   public static void main(String[] args) {
+      // 스레드풀 생성 
+      ExecutorService executorService = Executors.newFixedThreadPool(
+         Runtime.getRuntime().availableProcessors()
+      );
+
+      // ❶ 리턴값이 있는 작업처리 요청 
+      Callable<Integer> task = new Callable<Integer>() { // Callable <T> task
+         @Override
+         public Integer call() throws Exception { // call()메소드, Integer타입 리턴
+            int sum = 0;
+            for(int i=1; i<=10; i++) { sum += i; }
+            return sum;
+         }
+      };
+
+      Future<Integer> future = executorService.submit(task); // ❷ Callable작업의 처리요청
+
+      try {  
+         int sum = future.get(); // ❸
+         System.out.println( sum );  
+         System.out.println("작업처리 완료"); 
       } catch(Exception e) { e.getMessage(); }
       
       executorService.shutdown();
