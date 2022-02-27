@@ -110,3 +110,123 @@ public class ThreadGroupExample{
 
 ----------------------------------------------------------------------------------------------------------------
 # 스레드풀
+- 스레드 풀은 작업처리에 사용되는 `스레드 개수를 제한`
+- 작업 큐(QUEUE)에 들어오는 작업들을 하나씩 스레드가 맡아서 처리하며, 작업처리가 끝난 스레드는 다시 작업큐에서 새로운 객체를 가져와 처리
+- 스레드풀의 장점 : 병렬작업의 폭증으로 인한 스레드의 폭증을 막을 수 있음
+- 자바는 스레드풀을 생성하고 사용할 수 있도록 java.util.concurrent 패키지에서 `ExecutorService 인터페이스`와 `Executors클래스` 제공  
+
+## 스레드풀 생성
+- ExecutorService 구현객체가 스레드풀이며, Eecutors클래스의 2가지 메소드 중 하나를 이용해서 생성가능
+   > `초기스레드 수` : ExecutorService 객체가 생성될때 기본적으로 새성되는 스레드 수  
+   > 스레드 개수보다 작업 개수가 많으면 새 스레드를 생성시켜 작업을 처리함                       
+   > `코어스레드 수` : 스레드가 증가된 후 사용하지 않는 스레드를 스레드풀에서 제거할때 최소 유지할 스레드 수                                       
+   > `최대스레드 수` : 스레드 풀에서 관리하는 최대 스레드 후            
+- ❶ newCachedThreadPool()
+   - 초기스레드수 0, 코어스레드수 0, 최대스레드수 Integer.MAX_VALUE
+   - 1개 이상의 스레드가 추가되었을때, 60초동안 추가된 스레드가 `아무작업을 하지 않으면` 추가된 스레드를 종료하고 `풀에서 제거함
+   - int값이 가질 수 있는 최대값만큼 스레드가 추가되지만 운영체제의 성능과 상황에 따라 달라짐 
+- ❷ newFixedThreadPool(int nThreads)
+   - 초기스레드수 0, 코어스레드수 nThreads, 최대스레드수 nThread
+   - 스레드가 작업을 처리하지 않고 놀더라도 스레드 개수는 줄지 않음 (코어스레드수가 nThreads 이므로)                
+   - 최대 스레드 개수는 매개값으로 준 nThreads     
+
+```java
+ExecutorService executorService = Executors.newCachedThreadPool(); //·····❶
+
+ExecutorService executorService = Executors.newFixedThreadPool( //·····❷
+   Runtime.getRuntime().availableProcessors() // CPU코어의 수만큼 최대스레드 사용하는 스레드풀 생성
+);  
+```
+- ❸ 직접 ThreadPoolExecutor 객체를 생성
+   - ❶과❷방법을 사용하지 않고 `코어스레드개수와 최대스레드개수를 직접 설정`하고 싶을때 사용
+   - ❶과❷방법도 내부적으로 ThreadPoolExecutor 객체를 생성해서 리턴함
+```java
+ExecutorService threadPool = new ThreadPoolExecutor(
+   3, // 코어스레드 개수
+   100, // 최대 스레드 개수
+   120L, / 놀고있는 시간
+   TimeUnit.SECONDS, // 놀고있는 시간 단위
+   new SynchronousQueue<Ruunable>() // 작업 큐
+
+// 초기스레드 개수가 0개, 코어스레드 개수가 3개, 최대스레드개수가 100개인 스레드 풀을 생성
+// 코어스레드 3개를 제외한 나머지 추가된 스레드가 120초 동안 놀면 해당스레드를 제거해서 스레드 수 관리
+```
+
+## 스레드풀 종료
+- 스레드풀의 스레드는 데몬스레드가 아니라서 main스레드가 종료되더라도 작업을 처리하기 위해 계속 실행상태로 남음
+- 애플리케이션을 종료하려면 스레드풀을 종료시켜 스레드들이 종료상태가 되도록 처리해야 함
+   - `shutdown()` : 남은 작업 마무리하고 스레드풀 종료
+   - `shutdownNow()` : 즉시 강제 종료
+
+
+## 스레드풀 작업 생성
+- 하나의 작업은 Runnalbe 또는 Callable구현 클래스로 표현함
+- 차이점은 작업처리 완료 후 리턴값 유무 
+   - ❶ Runnalbe 구현 클래스 : 리턴값 없음
+   - ❷ Callable 구현 클래스 : 리턴값 있음
+      - call()의 리턴타입은 implements Callable<T>에서 지정한 T타입
+- 스레드풀의 스레드는 작업큐에서 Runnable 또는 Callable객체를 가져와 run()과 call()메소드를 실행함
+
+```java
+Runnable task = new Runnable(){
+   @Override
+   public void run() { //스레드가 처리할 작업내용 }
+}
+
+Callable<T> task = new Callable<T>() {
+   @Override
+   public T call() throws Exception {
+      //스레드가 처리할 작업내용
+      return T;
+   }
+}
+```
+
+## 스레드풀 작업처리 요청
+- 작업처리 요청이란 ExecutorService의 작업큐에 Runnable 또는 Callable객체를 넣는 행위를 말함
+- ExecutorService는 작업처리 요청을 위해 2가지 종류의 메소드 제공
+   - ❶ execute()
+      - 작업처리 결과를 받지 못함
+      - 작업처리 도중 예외가 발생하면 스레드가 종료되고, 해당스레드는 스레드풀에서 제거됨 ⇨ 스레드풀은 다른작업 처리를 위한 새로운 스레드를 생성함
+   - ❷ submit()
+      - 작업처리결과를 받을 수 있도록 Future를 리턴함
+      - 작업처리 도중 예외가 발생하더라도 스레드는 종료되지 않고, 다음 작업을 위해 재사용 됨
+      - 스레드의 생성 오버헤드를 줄이기 위해 submit()사용이 좋음 
+
+### 블로킹 방식의 작업완료 통보
+- `submit()메소드`는 매개값으로 준 Runnable 또는 Callable 작업을 `스레드풀의 작업 큐에 저장`하고 `즉시 Future객체를 리턴함`
+- `Future 객체`란? 
+   - 작업결과가 아니라 작업이 완료될 때까지 기다렸다가(지연했다가=블로킹되었다가) 최종결과를 얻는데 사용함
+   - 지연완료(pending completion)객체라고도 함
+- Future의 get()메소드
+   - Future의 get()메소드 호출시 스레드가 작업을 완료할 때까지 블로킹되었다가 작업을 완료하면 처리결과를 리턴함 ⇨ 이를 `블로킹을 사용하는 작업완료 통보방식`이라고 함
+   - `get()메소드` :  작업이 완료될때까지 블로킹되었다가 처리결과 V를 리턴함
+   - `get(long timeout, TimeUnit unit)` : timeout 시간전에 작업이 완료되면 결과 V를 리턴하지만, 작업이 완료되지 않으면 TimeoutException을 발생시킴
+- submit()메소드 종류
+   - ❶`submit(Runnable task)` : future.get() 작업처리 완료 후 -> null 리턴
+   - ❷`submit(Runnable task, V result)` : future.get() 작업처리 완료 후 -> V 타입값 리턴
+   - ❸`submit(Callable<V> task)` : future.get() 작업처리 완료 후 -> V 타입값 리턴
+- Future을 이용한 블로킹 방식의 주의점
+   - 작업처리하는 스레드가 작업완료하기 전까지는 get()메소드가 블로킹되어 다른코드 실행불가
+   - 즉, get()메소드를 호출하는 스레드는 `①새로운 스레드`이거나 `②스레드풀의 또 다른 스레드`가 되어야 함
+```java
+//①새로운 스레드가 생성해서 get()호출
+new Thread( new Runnable() {
+   @Override
+   public void run() {
+      try {
+         future.get();
+      } catch(Exception e){ }
+   }
+}).start();
+
+//②스레드풀의 또 다른 스레드가 get()호출
+executorService.submit( new Runnable() {
+   @Override
+   public void run() {
+      try {
+         future.get();
+      } catch(Exception e){ }
+   }
+}).start();
+```
