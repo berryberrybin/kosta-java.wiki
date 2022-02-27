@@ -407,3 +407,70 @@ class Result {
    }
 }
 ```
+
+### 작업완료 순으로 통보
+- CompletionService : 스레드풀에서 작업처리가 완료된 것만 통보받는 방법
+   - poll() : 완료된 작업의 Future을 가져옴. 완료된 작업이 없다면 즉시 null 리턴
+   - take() : 완료된 작업의 Future을 가져옴. 완료된 작업이 없다면 있을때까지 블로킹 됨
+- 작업 완료순으로 통보 예제 코드
+   - 3개의 Callable 작업을 처리요청하고, 처리가 완료되는 순으로 작업의 결과값을 콘솔에 출력
+   - ❶ CompletionService 생성
+      - CompletionService 구현 클래스는 ExecutorCompletionService<V>
+      - 객체생성할때 생성자 매개값으로 ExecutorService 제공
+   - ❷ poll()과 take()메소드를 이용해서 처리완료된 작업의 Future을 얻기위해
+      - ⇨ CompletionService의 submit()메소드로 작업처리 요청 해야함
+   - ❸ take()메소드 호출
+      - 완료된 Callable작업이 있을때까지 블로킹되었다가 ⇨ 완료된 작업의 Future을 얻고, get()메소드로 결과값을 얻내는 코드
+      - take()메소드가 리턴하는 완료된 작업은 submit()로 처리요청한 작업순서가 아님 ⇨ 작업내용에따라 순서가 달라질 수 있음  
+   - ❹ while문은 애플리케이션이 종료될때까지 반복실행해야하므로 스레드풀의 스레드에서 실행하는 것이 좋음
+      - 더이상 완료된 작업을 가져올 필요가 없다면 take() 블로킹에서 빠져나와 while문 종료해야 함
+   - ❺ ExecutorService의 shutdownNow()를 호출
+      - take()에서 InterruptedException이 발생하고, catch절에서 break가 되어 while문을 종료하게 됨
+      - 
+```java
+public class CompletionServiceExample extends Thread{
+   public static void main(String[] args) {
+      // 스레드풀 생성 
+      ExecutorService executorService = Executors.newFixedThreadPool(
+         Runtime.getRuntime().availableProcessors()
+      );
+
+      // ❶ CompletionService 생성
+      CompletionService<Integer> completionService = new ExecutorCompletionService<Integer>(executorService);
+
+      // 작업처리 요청 
+      for(int i=0; i<3 ;i++) {
+         // ❷ 스레드풀에게 작업처리 요청
+         CompletionService.submit( new Callable<Integer>(){  
+            @Override
+            public Integer call() throws Exception {
+               int sum = 0;
+               for(int i=1; i<=10; i++) { sum += i; }
+               return sum;
+            }
+         });
+      }
+
+      // 처리 완료된 작업 확인
+      executorService.submit( new Runnable () { // ❹ 스레드풀의 스레드에서 실행하도록 함
+         @Override 
+         public void run() {
+            while(true) {
+               try {
+                  // ❸ take()호출 : 완료된 작업이 있을때까지 블로킹 / 완료된 작업이 있으면 Future 리턴
+                  Future<Integer> future = completionService.take(); // completionsService.take(): 완료된 작업 가져오기
+                  int value = future.get(); // get()은 블로킹되지않고, 바로 작업결과를 리턴
+                  System.out.println("처리결과 :" + value);
+               } catch(Exception e) { break; }
+            }
+         }
+      });       
+      
+      // 3초후 스레드풀 종료 
+      try { Thread.sleep(3000); } 
+      catch (InterruptedException e) { }
+      executorService.shutdown(); // ❺
+   }
+}
+```
+
