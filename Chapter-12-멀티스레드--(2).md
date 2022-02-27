@@ -115,6 +115,9 @@ public class ThreadGroupExample{
 - 스레드풀의 장점 : 병렬작업의 폭증으로 인한 스레드의 폭증을 막을 수 있음
 - 자바는 스레드풀을 생성하고 사용할 수 있도록 java.util.concurrent 패키지에서 `ExecutorService 인터페이스`와 `Executors클래스` 제공  
 
+<img src="https://user-images.githubusercontent.com/67494127/155884004-b76a52af-e9e5-4a1f-a290-cb0d5143c58c.png" width="40%" height="80%">
+
+
 ## 스레드풀 생성
 - ExecutorService 구현객체가 스레드풀이며, Eecutors클래스의 2가지 메소드 중 하나를 이용해서 생성가능
    > `초기스레드 수` : ExecutorService 객체가 생성될때 기본적으로 새성되는 스레드 수  
@@ -199,7 +202,7 @@ Callable<T> task = new Callable<T>() {
    - 작업결과가 아니라 작업이 완료될 때까지 기다렸다가(지연했다가=블로킹되었다가) 최종결과를 얻는데 사용함
    - 지연완료(pending completion)객체라고도 함
 - Future의 get()메소드
-   - Future의 get()메소드 호출시 스레드가 작업을 완료할 때까지 블로킹되었다가 작업을 완료하면 처리결과를 리턴함 ⇨ 이를 `블로킹을 사용하는 작업완료 통보방식`이라고 함
+   - Future의 get()메소드 호출시 스레드가 작업을 완료할 때까지 블로킹되었다가, 작업을 완료하면 처리결과를 리턴함 ⇨ 이를 `블로킹을 사용하는 작업완료 통보방식`이라고 함
    - `get()메소드` :  작업이 완료될때까지 블로킹되었다가 처리결과 V를 리턴함
    - `get(long timeout, TimeUnit unit)` : timeout 시간전에 작업이 완료되면 결과 V를 리턴하지만, 작업이 완료되지 않으면 TimeoutException을 발생시킴
 - submit()메소드 종류
@@ -229,4 +232,55 @@ executorService.submit( new Runnable() {
       } catch(Exception e){ }
    }
 }).start();
+```
+- Future 객체의 메소드 종류
+   - `get()` : 작업 결과를 얻기 위한 메소드 (처리결과 V를 리턴)
+   - `cancle(boolean mayInterruptIfRunning)` : 작업을 취소하고 싶을때 호출 (Bolean타입 리턴)
+      - 작업 시작 전일 경우 ⇨ mayInterruptIfRunning 매개값과는 상관없이 작업취소 (true 리턴)
+      - 작업 진행중일 경우 ⇨ mayInterruptIfRunning 매개값이 true일때만 작업스레드를 interrupt함
+      - 작업이 이미 완료되었거나, 어떤 이유로 취소 불가능일때 false 리턴
+   - `isCancelled()` : 작업이 완료되기 전에 작업이 취소되었을 경우에만 true를 리턴함
+   - `isDone()` : 정상적, 예외, 취소 등 어떤 이유에서건 작업이 완료되었다면 true를 리턴
+
+### 리턴값이 없는 작업완료 통보
+- 리턴값이 없는 작업일 경우 Runnable 객체로 생성
+- 결과값이 없는 작업처리 요청은 submit(Runnable task)메소드 이용
+- 결과값이 없지만 Future 객체를 리턴하는 이유
+   - 스레드가 작업처리를 정상적 완료했는지, 작업도중 예외가 발생했는지 확인하기 위해서
+   - 작업처리가 정상적으로 완료되었다면 Future의 get()메소드는 null 리턴
+   - 스레드가 작업도중 interrupt되면 InterruptedException 발생 
+   - 작업도중 예외가 발생하면 ExecutionException 발생
+
+- 리턴값이 없고 1~10까지 합을 출력하는 작업을 Runnable 객체로 생성하고, 스레드풀의 스레드가 처리하도록 요청한 것
+```java
+// 리턴값이 없는 작업완료 통보
+public class NoResultExample{
+   public static void main(String[] args) {
+      // 스레드풀 생성 = ExecutorService 구현객체 생성
+      // newFixedThreadPool() 메소드 이용 
+      ExecutorService executorService = Executors.newFixedThreadPool(
+         Runtime.getRuntime().availableProcessors()
+      );
+
+      // 작업처리 요청 - 리턴값이 없는 작업은 Runnalbe 객체로 생성
+      Runnable runnable = new Runnable() {
+         @Override
+         public void run() {
+            int sum = 0;
+            for(int i=1; i<=10; i++) { sum += i; }
+            System.out.println( sum );
+         }
+      };
+      // 결과값이 없는 작업요청은 submit(Runnable task) 메소드 이용
+      // submit()메소드는 즉시 Future객체 리턴함
+      Future future = executorService.submit(runnable); 
+
+      try { 
+          // Future의 get()메소드 호출하면 스레드가 작업을 완료할때까지 블로킹됨 
+         future.get(); // 여기서는 1~10까지 더하는 스레드가 완료될때까지 메인스레드가 대기함 ⇨ 즉, "작업처리완료"라는 출력으로 넘어가지 않음 
+         System.out.println("작업처리 완료"); // 만약 future.get();이 없었다면 1~10까지 합이 출력되기도 전에 main스레드가 진행되어 "작업처리 완료"가 출력될 수도 있음
+      } catch(Exception e) { e.getMessage(); }
+      
+      executorService.shutdown();
+   }
 ```
