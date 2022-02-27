@@ -287,6 +287,7 @@ public class NoResultExample{
       
       executorService.shutdown();
    }
+}
 ```
 
 ### 리턴값이 있는 작업완료 통보
@@ -327,4 +328,82 @@ public class ResultByCallableExample{
       
       executorService.shutdown();
    }
+}
+```
+
+### 작업처리 결과를 외부 객체에 저장
+- 스레드가 작업처리를 완료하고, 외부 Result 객체에 작업결과를 저장해야 할 경우도 있음
+- Result 객체는 공유객체가 되어, 2개 이상의 스레드 작업을 취합할 목적으로 이용됨
+- ExecutorService의 `submit(Runnable task, V result)` 메소드 사용
+   - V가 Result 타입
+   - submit()호출하면 즉시 Future<V>가 리턴됨
+   - Future의 get()호출하면 스레드 작업을 완료할때까지 블로킹되었다가 작업을 완료하면 V타입 객체를 리턴
+```java
+Result result = ··· ;
+Runnable task = new Task(result); 
+Future<Result> future = executorService.submit(task, result);
+result = future.get();
+```
+- 작업객체는 Runnable 구현클래스로 생성
+- 주의❗ 스레드에서 결과를 저장하기위해 `외부 Result객체를 사용`해야 하므로 ⇨ 생성자를 통해 Result객체를 주입받도록 해야 함
+```java
+Class Task implements Runnable {
+   Result result;
+   Task(Result result) { this.result. result; } // 생성자를 통해 Result 객체 주입
+   @Override
+   public void run() {
+      // 작업코드 와 처리결괄르 result에 저장
+   }
+}
+```
+- **작업처리 결과를 외부객체에 저장 예시 코드**                 
+   > 1~10까지의 합을 계산하는 2개의 작업을 스레드풀에 처리 요청하고,                   
+   > 각각의 스레드가 작업첯리를 완료한 후 산출된 값을 외부 Result객체에 누적
+```java
+public class ResultByRunnableExample{
+   public static void main(String[] args) {
+      // 스레드풀 생성 
+      ExecutorService executorService = Executors.newFixedThreadPool(
+         Runtime.getRuntime().availableProcessors()
+      );
+
+      // 작업처리 요청
+      Class Task implements Runnable {
+         Result result;
+         Task(Result result) { this.result = result; }  // 외부 Result 객체를 필드에 저장
+         @Override
+         public void run() {
+            int sum = 0;
+            for(int i=1; i<=10; i++) { sum += i; }
+            result.addValue(sum); // Result객체에 작업결과 저장
+         }
+      }
+
+      // 2가지 작업처리를 요청
+      Result result = new Result();
+      Runnable task1 = new Task(result); //task1 스레드 : 1~10까지 더함
+      Runnable task2 = new Task(result); //task2 스레드 : 1~10까지 더함
+      Future<Result> future1 = executorService.submit(task1, result);
+      Future<Result> future2 = executorService.submit(task2, result);
+
+
+      // 2가지 작업 결과를 취합
+      try {  
+         result = future1.get();
+         result = future2.get();
+         System.out.println("처리결과 :" + result.accumValue);
+         System.out.println("작업처리 완료"); 
+      } catch(Exception e) { e.printStackTrace(); e.getMessage(); }
+      
+      executorService.shutdown();
+   }
+}
+
+//처리결과를 저장하는 Result클래스 
+class Result {
+   int accumValue;
+   synchronized void addValue(int value) {
+      accumValue += value;
+   }
+}
 ```
