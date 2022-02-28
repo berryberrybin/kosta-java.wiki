@@ -409,9 +409,9 @@ class Result {
 ```
 
 ### 작업완료 순으로 통보
-- CompletionService : 스레드풀에서 작업처리가 완료된 것만 통보받는 방법
-   - poll() : 완료된 작업의 Future을 가져옴. 완료된 작업이 없다면 즉시 null 리턴
-   - take() : 완료된 작업의 Future을 가져옴. 완료된 작업이 없다면 있을때까지 블로킹 됨
+- 스레드풀에서 작업처리가 완료된 것만 통보받는 방법 : `CompletionService` 이용
+   - `poll()` : 완료된 작업의 Future을 가져옴. 완료된 작업이 없다면 즉시 null 리턴
+   - `take()` : 완료된 작업의 Future을 가져옴. 완료된 작업이 없다면 있을때까지 블로킹 됨
 - 작업 완료순으로 통보 예제 코드
    - 3개의 Callable 작업을 처리요청하고, 처리가 완료되는 순으로 작업의 결과값을 콘솔에 출력
    - ❶ CompletionService 생성
@@ -426,7 +426,7 @@ class Result {
       - 더이상 완료된 작업을 가져올 필요가 없다면 take() 블로킹에서 빠져나와 while문 종료해야 함
    - ❺ ExecutorService의 shutdownNow()를 호출
       - take()에서 InterruptedException이 발생하고, catch절에서 break가 되어 while문을 종료하게 됨
-      - 
+    
 ```java
 public class CompletionServiceExample extends Thread{
    public static void main(String[] args) {
@@ -473,4 +473,69 @@ public class CompletionServiceExample extends Thread{
    }
 }
 ```
+
+### 콜백방식의 작업완료 통보
+- `콜백` : 애플리케이션이 스레드에게 작업처리를 요청한 후, 스레드가 작업을 완료하면 특정메소드를 자동실행하는 기법
+- 자동실행되는 메소드를 `콜백메소드`라고 함
+- ExecutorService는 콜백을 위한 별도기능 제공하지 않음 ⇨ Runnable구현 클래스 작성시 콜백기능 구현 가능
+   - java.nio.channels.CompletionHandler 이용
+      - 이 인터페이스는 NIO 패키지에 포함되어 있음
+      - 비동기통신에서 콜백 객체를 만들때 사용됨
+- 콜백방식의 작업완료 통보받는 예제 코드
+   - ❶ CompletionHandler 객체생성 코드
+      - `completed() 메소드` : 작업을 정상처리 완료했을때 호출되는 콜백메소드
+      - `failed() 메소드` : 작업처리 도중 예외가 발생했을때 호출되는 콜백메소드   
+      - CompletionHandler<V, A> callback = new CompletionHandler<V, A>;
+         > V타입 파라미터는 결과값의 타입          
+         > A타입 파라미터는 첨부값의 타입 : 첨부값은 콜백메소드에 결과값 이외에 추가적으로 전달하는 객체이며, 첨부값이 필요없다면 void로 지정하면됨
+   - ❷ 작업처리결과에 따라 콜백메소드 호출하는 Runnable 객체
+      - 작업 처리가 정상적으로 완료되면 completed() 콜백메소드 호출해서 결과값 전달
+      - 예외가 발생하면 failed() 콜백메소드 호출해서 예외 객체를 전달
+   - 2개의 문자열을 정수화해서 더하는 작업 처리하고, 결과를 콜백방식으로 통보
+      - 첫번째 작업은 "3", "3"을 줌 : 작업이 정상적 처리되어 completed()가 자동 호출됨
+      - 두번째 작업은 "3", "삼"을 줌 : NumberFormatException이 발생되어 failed()메소드 호출됨
+```java
+public class CallbackExample {
+   private ExecutorService executorService;
+   public CallbackExample () {
+      executorService = Executors.newFixedThreadPool (Runtime.getRuntime().availableProcessors());
+   }
+   
+   // ❶콜백메소드가진 CompletionHandler 객체 생성
+   private CompletionHandler<Integer, Void> callback = new CompletionHandler <Integer, Void> () {
+      @Override
+      // Integer:결과타입, Void:첨부타입
+      public void completed (Integer result, Void attachment) { System.out.println("completed()실행 : "+result); }
+      // Throwable:예외타입, Void:첨부타입
+      public void failed (Throwable exc, Void attachment) { System.out.println("failed()실행 : "+ exc.toString()); }
+   };
+
+   public void doWork(final String x, final String y) {
+      // ❷ 작업처리결과에 따라 콜백메소드 호출하는 Runnable 객체
+      Runnable task = new Runnable () {
+         @Override
+         public void run() {
+            try { 
+               int intX = Integer.parseInt(x);
+               int intY = Integer.parseInt(y);
+               int result = intX + intY;
+               callback.completed(result, null); // 정상처리했을때 호출
+            } catch (NumberFormatException e) { callback.failed e, null); // 예외 발생시 호출  
+         }   
+      };
+      executorService.submit(task); // 스레드풀에게 작업처리 요청
+   }
+
+   public void finish() { executorService.shutdown(); } // 스레드풀 종료
+
+   public static void main(String[] args) {
+      CallbackExample example = new CallbackExample();
+      example.doWork("3","3");
+      example.doWork("3","삼");
+      example.finish();
+   }
+}
+```
+
+
 
